@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+# Se placer dans AOC2026, même lorsque le script
+# est appelé depuis un autre répertoire.
+cd "$(dirname "${BASH_SOURCE[0]}")"
+
+# Transmettre les identifiants de l'utilisateur hôte
+# afin d'éviter les fichiers appartenant à root.
+export UID
+export GID="$(id -g)"
+
+# Transmettre tous les arguments au programme Rust.
+exec docker compose run --rm aoc \
+    cargo run --release -- "$@"
