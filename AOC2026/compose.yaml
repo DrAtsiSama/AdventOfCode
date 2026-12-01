@@ -1,0 +1,45 @@
+services:
+  aoc:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    working_dir: /workspace
+
+    # Utiliser les identifiants de l'utilisateur Ubuntu.
+    user: "${UID:-1000}:${GID:-1000}"
+
+    environment:
+      CARGO_HOME: /cargo
+      CARGO_TARGET_DIR: /workspace/target
+
+    volumes:
+      # Code source accessible depuis Ubuntu.
+      - .:/workspace
+
+      # Cache des dépendances Cargo.
+      - cargo-cache:/cargo
+
+    command: ["cargo", "run", "--release"]
+
+  test:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    working_dir: /workspace
+
+    user: "${UID:-1000}:${GID:-1000}"
+
+    environment:
+      CARGO_HOME: /cargo
+      CARGO_TARGET_DIR: /workspace/target
+
+    volumes:
+      - .:/workspace
+      - cargo-cache:/cargo
+
+    command: ["cargo", "test"]
+
+volumes:
+  cargo-cache:
