@@ -1,0 +1,10 @@
+# Rust - fichiers générés
+/target/
+
+# Fichiers temporaires
+*.tmp
+*.log
+
+# Fichiers locaux de l'éditeur
+.idea/
+.vscode/
