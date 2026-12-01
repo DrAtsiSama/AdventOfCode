@@ -1,9 +1,8 @@
-# Day 01
+# Day 01 — Dusty Shed
 
 https://adventofcode.com/2026/day/1
 
 ## Part One
---- Day 1: Dusty Shed ---
 
 "So, you know how we've been having such bad weather?" The Elf's hat is almost blown off her head as she leads you further into the outskirts of the North Pole complex. "The planes haven't been able to fly for a while, which means we're getting quite low on supplies. If we don't get new parts soon, we won't have time to make all the presents for Christmas!"
 
@@ -25,6 +24,7 @@ You approach a group of Elves searching for the contraptions, gizmos, and appara
 
 Maybe there's a faster way to find what they're looking for: identify the three most common IDs in the list. For example:
 
+```text
 57
 57
 55
@@ -46,13 +46,13 @@ Maybe there's a faster way to find what they're looking for: identify the three 
 43
 43
 76
+```
 
 In this list, the three most common IDs are 76, 57, and 43. Surely, these are the IDs for the gizmos, contraptions, and apparatuses! (Multiplying these IDs together gives 186276.)
 
 Analyze your list of IDs. What do you get if you multiply together the three IDs which appear most often?
-## Part Two
 
-## --- Part Two ---
+## Part Two
 
 That worked perfectly! The Elves quickly locate all the contraptions, apparatuses, and gizmos they need.
 

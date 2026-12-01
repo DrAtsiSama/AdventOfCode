@@ -34,7 +34,7 @@
 
 | Jour | Exercice | Partie 1 | Partie 2 | Documentation |
 |---|---|---|---|---|
-| 01 | [Dusty Shed](days/day01/README.md) | ⭐ | ⭐ | 🔄 |
+| 01 | [Dusty Shed](days/day01/README.md) | ⭐ | ⭐ | ✅ |
 | 02 | À découvrir | ⬜ | ⬜ | ⬜ |
 | 03 | À découvrir | ⬜ | ⬜ | ⬜ |
 | 04 | À découvrir | ⬜ | ⬜ | ⬜ |
@@ -221,6 +221,19 @@ docker compose run --rm aoc cargo clippy --all-targets -- -D warnings
 | Avertissements Clippy | 0 |
 | Dépendances externes | 0 |
 
+### Bilan actuel — Après le jour 01
+
+| Indicateur | Résultat |
+|---|---|
+| Tests de l'infrastructure | 22/22 |
+| Tests fonctionnels des journées | 31/31 |
+| Total des tests fonctionnels | 53/53 |
+| Benchmarks facultatifs | 1 |
+| Avertissements Clippy | 0 |
+| Dépendances externes | 0 |
+| Journées terminées | 1/12 |
+| Étoiles obtenues | 2/24 |
+
 ## Performances
 
 Les solutions sont exécutées en mode Release.
@@ -245,14 +258,33 @@ Il mesure :
 
 Le budget temporel ne constitue pas un timeout.
 
+### Benchmarks comparatifs avancés
+
+Certaines journées disposent également de benchmarks
+comparatifs dédiés dans leurs tests.
+
+Ces benchmarks permettent de comparer plusieurs versions
+d'un même algorithme dans des conditions plus homogènes.
+
+Ils peuvent utiliser des préchauffages, un nombre supérieur
+de mesures et plusieurs campagnes indépendantes.
+
+La méthodologie et les commandes correspondantes sont
+documentées dans le README de chaque journée.
+
 ### Tableau des performances
 
-Les temps de référence correspondent à la médiane des benchmarks
-réalisés avec les données personnelles.
+Les temps de référence sont mesurés avec les données
+personnelles, en mode Release.
+
+Ils correspondent à la médiane du benchmark standard
+ou à la médiane des médianes des campagnes comparatives.
+
+La méthodologie exacte est documentée pour chaque journée.
 
 | Jour | Partie 1 | Partie 2 | Complexité P1 | Complexité P2 |
 |---|---|---|---|---|
-| 01 | 64,014 µs | 63,804 µs | O(n + k log k) | O(n + k log k) |
+| 01 | 31,940 µs | 31,591 µs | O(n)* | O(n)* |
 | 02 | — | — | — | — |
 | 03 | — | — | — | — |
 | 04 | — | — | — | — |
@@ -264,6 +296,10 @@ réalisés avec les données personnelles.
 | 10 | — | — | — | — |
 | 11 | — | — | — | — |
 | 12 | — | — | — | — |
+
+* Jour 01 : complexité O(n) lorsque le tableau fixe est
+utilisé. En cas de repli vers la HashMap, la complexité
+moyenne est O(n + k).
 
 ## Objectifs de performance
 
