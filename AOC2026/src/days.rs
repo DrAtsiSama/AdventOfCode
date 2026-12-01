@@ -1,7 +1,7 @@
+#[path = "../days/day01/solution.rs"]
+mod day01;
+
 /// Signature commune des fonctions de résolution.
-///
-/// Chaque fonction reçoit les données sous forme de texte
-/// et retourne une réponse ou un message d'erreur.
 pub type Solver = fn(&str) -> Result<String, String>;
 
 /// Représentation d'une journée Advent of Code.
@@ -13,9 +13,12 @@ pub struct Day {
 }
 
 /// Registre des journées implémentées.
-///
-/// Chaque nouvelle journée sera ajoutée à cette liste.
-pub static DAYS: &[Day] = &[];
+pub static DAYS: &[Day] = &[Day {
+    number: 1,
+    title: "Dusty Shed",
+    part1: day01::part1,
+    part2: day01::part2,
+}];
 
 /// Recherche une journée à partir de son numéro.
 pub fn find_day(number: u8) -> Option<&'static Day> {
