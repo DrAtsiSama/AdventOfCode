@@ -11,6 +11,7 @@ Ce repository contient mes solutions pour différentes éditions, regroupées pa
 
 | Année | Langage utilisé       | État            |
 |-------|-----------------------|-----------------|
+| 2026  | **RUST** | 🔄 En cours     |
 | 2025  | **Go** | ✅ Complété     |
 | 2024  | **JavaScript (Node.js)** | ✅ Complété     |
 | 2023  | //            | ❌ Non terminé     |
