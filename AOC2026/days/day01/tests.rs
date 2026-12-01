@@ -69,3 +69,59 @@ fn reject_numeric_overflow() {
 
     assert!(part1(input).is_err());
 }
+
+#[test]
+fn official_example_part2() {
+    let input = include_str!("example.txt");
+
+    assert_eq!(part2(input).unwrap(), "193050");
+}
+
+#[test]
+fn select_least_frequent_ids() {
+    let input = "2\n2\n2\n3\n3\n5\n5\n7\n";
+
+    assert_eq!(part2(input).unwrap(), "105");
+}
+
+#[test]
+fn part2_accept_exactly_three_ids() {
+    let input = "10\n20\n30\n";
+
+    assert_eq!(part2(input).unwrap(), "6000");
+}
+
+#[test]
+fn part2_accept_empty_lines() {
+    let input = "10\n\n20\n\n30\n";
+
+    assert_eq!(part2(input).unwrap(), "6000");
+}
+
+#[test]
+fn part2_reject_invalid_id() {
+    let input = "10\nabc\n30\n";
+
+    assert!(part2(input).is_err());
+}
+
+#[test]
+fn part2_reject_insufficient_ids() {
+    let input = "10\n10\n20\n";
+
+    assert!(part2(input).is_err());
+}
+
+#[test]
+fn part2_reject_ambiguous_ranking() {
+    let input = "1\n2\n3\n3\n4\n4\n";
+
+    assert!(part2(input).is_err());
+}
+
+#[test]
+fn part2_reject_numeric_overflow() {
+    let input = "18446744073709551615\n2\n3\n";
+
+    assert!(part2(input).is_err());
+}

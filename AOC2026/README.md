@@ -28,13 +28,13 @@
 
 ### Calendrier 2026
 
-**Étoiles obtenues : 1 / 24**
+**Étoiles obtenues : 2 / 24**
 
-`█░░░░░░░░░░░░░░░░░░░` **4,17 %**
+`██░░░░░░░░░░░░░░░░░░` **8,33 %**
 
 | Jour | Exercice | Partie 1 | Partie 2 | Documentation |
 |---|---|---|---|---|
-| 01 | [Dusty Shed](days/day01/README.md) | ⭐ | ⬜ | 🔄 |
+| 01 | [Dusty Shed](days/day01/README.md) | ⭐ | ⭐ | 🔄 |
 | 02 | À découvrir | ⬜ | ⬜ | ⬜ |
 | 03 | À découvrir | ⬜ | ⬜ | ⬜ |
 | 04 | À découvrir | ⬜ | ⬜ | ⬜ |
@@ -252,7 +252,7 @@ réalisés avec les données personnelles.
 
 | Jour | Partie 1 | Partie 2 | Complexité P1 | Complexité P2 |
 |---|---|---|---|---|
-| 01 | 64,386 µs | — | O(n + k log k) | — |
+| 01 | 64,014 µs | 63,804 µs | O(n + k log k) | O(n + k log k) |
 | 02 | — | — | — | — |
 | 03 | — | — | — | — |
 | 04 | — | — | — | — |

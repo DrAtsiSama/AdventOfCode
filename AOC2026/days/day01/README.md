@@ -6,9 +6,9 @@
 
 - [x] Traduction de la partie 1
 - [x] Partie 1 validée
-- [ ] Partie 2 validée
-- [ ] Tests
-- [ ] Benchmark
+- [x] Partie 2 validée
+- [x] Tests
+- [x] Benchmark
 - [ ] Optimisation
 - [ ] Documentation finale
 
@@ -21,7 +21,11 @@ une liste de nombres entiers, puis calculer leur produit.
 
 ### Partie 2
 
-En attente de déblocage.
+Identifier les trois identifiants les moins fréquents
+dans la liste, puis calculer leur produit.
+
+Seuls les identifiants présents dans les données
+doivent être pris en compte.
 
 ## 2. Analyse des données
 
@@ -80,7 +84,24 @@ Voir [solution.rs](solution.rs).
 
 ## 4. Partie 2
 
-En attente de déblocage.
+### Démarche
+
+La deuxième partie reprend le même algorithme que la
+première, mais utilise un tri croissant des occurrences.
+
+La logique commune est mutualisée dans la fonction
+multiply_ranked_ids.
+
+Le critère de sélection est défini par l'énumération
+FrequencyOrder.
+
+### Résultats
+
+| Données | Résultat |
+|---|---:|
+| Exemple officiel | 193050 |
+| Données personnelles | 39373224 ⭐ |
+
 
 ## 5. Complexité algorithmique
 
@@ -90,7 +111,7 @@ d'identifiants distincts.
 | Partie | Temps | Mémoire auxiliaire |
 |---|---|---|
 | Partie 1 | O(n + k log k) en moyenne | O(k) |
-| Partie 2 | — | — |
+| Partie 2 | O(n + k log k) en moyenne | O(k) |
 
 ## 6. Performances
 
@@ -99,7 +120,16 @@ d'identifiants distincts.
 | Partie | Minimum | Moyenne | Médiane | Maximum |
 |---|---|---|---|---|
 | Partie 1 | 63,152 µs | 64,902 µs | 64,386 µs | 91,599 µs |
-| Partie 2 | — | — | — | — |
+| Partie 2 | O(n + k log k) en moyenne | O(k) | — | — |
+
+### Version V2 — HashMap et tri mutualisé
+
+| Partie | Minimum | Moyenne | Médiane | Maximum |
+|---|---|---|---|---|
+| Partie 1 | 63,160 µs | 64,865 µs | 64,014 µs | 91,817 µs |
+| Partie 2 | 62,894 µs | 64,263 µs | 63,804 µs | 89,753 µs |
+
+100 exécutions par partie.
 
 ## 7. Notions Rust découvertes
 
@@ -117,6 +147,9 @@ d'identifiants distincts.
 - try_fold
 - checked_mul
 - Macro include_str!
+- Énumérations (enum)
+- Pattern matching (match)
+- Mutualisation du code
 
 ## 8. Pistes d'amélioration
 
