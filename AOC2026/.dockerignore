@@ -1,0 +1,16 @@
+# Fichiers compilés par Rust.
+target/
+
+# Versionnement.
+.git/
+
+# Configuration locale des éditeurs.
+.idea/
+.vscode/
+
+# Fichiers temporaires.
+*.log
+*.tmp
+
+# Données et documentation des exercices.
+days/

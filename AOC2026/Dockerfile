@@ -1,4 +1,4 @@
-FROM rust:1-bookworm
+FROM rust:1.100.1-bookworm
 
 WORKDIR /workspace
 

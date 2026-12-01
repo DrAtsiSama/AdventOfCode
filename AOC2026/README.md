@@ -1,0 +1,319 @@
+# Advent of Code 2026 — Rust
+
+> Résolution des exercices Advent of Code 2026 en Rust,
+> dans un environnement Docker, avec documentation en français.
+
+## Objectifs
+
+- Découvrir le langage Rust.
+- Approfondir les connaissances algorithmiques.
+- Produire des solutions lisibles, commentées et documentées.
+- Mesurer et optimiser les performances.
+- Constituer une base de comparaison avec d'autres langages.
+- Conserver un environnement reproductible avec Docker.
+
+## Progression
+
+### Environnement de développement — V0.1
+
+`████████████████████` **100 % — 5/5**
+
+| Étape | Description | État |
+|---|---|---|
+| 1/5 | Initialisation Rust | ✅ |
+| 2/5 | Configuration Docker Compose | ✅ |
+| 3/5 | Programme principal et CLI | ✅ |
+| 4/5 | Outils communs et benchmarks | ✅ |
+| 5/5 | Documentation et validation finale | ✅ |
+
+### Calendrier 2026
+
+**Étoiles obtenues : 0 / 24**
+
+`░░░░░░░░░░░░░░░░░░░░` **0 %**
+
+| Jour | Exercice | Partie 1 | Partie 2 | Documentation |
+|---|---|---|---|---|
+| 01 | À découvrir | ⬜ | ⬜ | ⬜ |
+| 02 | À découvrir | ⬜ | ⬜ | ⬜ |
+| 03 | À découvrir | ⬜ | ⬜ | ⬜ |
+| 04 | À découvrir | ⬜ | ⬜ | ⬜ |
+| 05 | À découvrir | ⬜ | ⬜ | ⬜ |
+| 06 | À découvrir | ⬜ | ⬜ | ⬜ |
+| 07 | À découvrir | ⬜ | ⬜ | ⬜ |
+| 08 | À découvrir | ⬜ | ⬜ | ⬜ |
+| 09 | À découvrir | ⬜ | ⬜ | ⬜ |
+| 10 | À découvrir | ⬜ | ⬜ | ⬜ |
+| 11 | À découvrir | ⬜ | ⬜ | ⬜ |
+| 12 | À découvrir | ⬜ | ⬜ | ⬜ |
+
+### Légende
+
+- ⬜ Non commencé
+- 🔄 En cours
+- ⭐ Réponse validée sur Advent of Code
+- ✅ Documentation terminée
+
+## Environnement technique
+
+| Technologie | Version / Utilisation |
+|---|---|
+| Rust | 1.100.1 — Édition 2024 |
+| Cargo | 1.100.1 |
+| Docker | Environnement de développement |
+| Docker Compose | Exécution des conteneurs |
+| Rustfmt | Formatage du code |
+| Clippy | Analyse statique |
+| Bash | Automatisation des tâches |
+| Markdown | Documentation |
+
+Aucune installation locale de Rust n'est nécessaire.
+
+Le projet privilégie la bibliothèque standard de Rust et ne
+possède actuellement aucune dépendance externe.
+
+## Architecture
+
+```text
+AOC2026/
+├── days/
+│   └── dayXX/
+│       ├── example.txt
+│       ├── input.txt
+│       ├── prompt.md
+│       ├── README.md
+│       ├── solution.rs
+│       └── tests.rs
+├── scripts/
+│   └── create-day.sh
+├── src/
+│   ├── utils/
+│   │   ├── benchmark.rs
+│   │   ├── input.rs
+│   │   └── mod.rs
+│   ├── cli.rs
+│   ├── days.rs
+│   └── main.rs
+├── aoc
+├── Cargo.lock
+├── Cargo.toml
+├── compose.yaml
+├── Dockerfile
+├── .dockerignore
+├── .gitignore
+└── README.md
+```
+
+## Installation
+
+Depuis le dossier AOC2026 :
+
+```sh
+docker compose build
+```
+
+Initialiser les permissions du cache Cargo si nécessaire :
+
+```sh
+docker compose run --rm --user 0 aoc \
+  chown -R "$(id -u):$(id -g)" /cargo
+```
+
+Vérifier le fonctionnement du programme :
+
+```sh
+./aoc --help
+```
+
+## Commandes disponibles
+
+| Commande | Description |
+|---|---|
+| `./aoc` | Exécuter la dernière journée |
+| `./aoc -d 1` | Exécuter le jour 1 |
+| `./aoc -d 1 -p 1` | Exécuter la partie 1 |
+| `./aoc -d 1 -p 2` | Exécuter la partie 2 |
+| `./aoc -d 1 -e` | Utiliser les données d'exemple |
+| `./aoc -d 1 -b` | Benchmark du jour 1 |
+| `./aoc -a` | Exécuter toutes les journées |
+| `./aoc -a -b` | Benchmark de toutes les journées |
+| `./aoc -l` | Lister les journées disponibles |
+| `./aoc -h` | Afficher l'aide |
+
+Les arguments peuvent être combinés.
+
+Exemple : benchmark de la première partie du jour 1
+avec les données d'exemple.
+
+```sh
+./aoc -d 1 -p 1 -e -b
+```
+
+## Créer une nouvelle journée
+
+```sh
+./scripts/create-day.sh 1
+```
+
+Le générateur crée les fichiers nécessaires sans écraser
+les journées existantes.
+
+La journée doit ensuite être enregistrée dans `src/days.rs`.
+
+## Organisation d'une journée
+
+| Fichier | Description |
+|---|---|
+| `prompt.md` | Énoncé original |
+| `README.md` | Traduction française, démarche et documentation |
+| `input.txt` | Données personnelles |
+| `example.txt` | Données d'exemple |
+| `solution.rs` | Solutions Rust commentées |
+| `tests.rs` | Tests unitaires |
+
+Les énoncés et données sont destinés à un usage personnel.
+Ils ne doivent pas être redistribués publiquement.
+
+## Méthodologie quotidienne
+
+1. Préparer les fichiers de la journée.
+2. Traduire l'énoncé en français.
+3. Analyser le problème et les données.
+4. Développer et tester la première partie.
+5. Valider la première réponse sur Advent of Code.
+6. Développer et tester la deuxième partie.
+7. Valider la deuxième réponse sur Advent of Code.
+8. Mesurer les performances.
+9. Optimiser les solutions si nécessaire.
+10. Finaliser la documentation, effectuer le commit et le push.
+
+## Tests et qualité du code
+
+Exécuter les tests :
+
+```sh
+docker compose run --rm test
+```
+
+Formater le code :
+
+```sh
+docker compose run --rm aoc cargo fmt
+```
+
+Vérifier le formatage :
+
+```sh
+docker compose run --rm aoc cargo fmt --check
+```
+
+Analyser le code :
+
+```sh
+docker compose run --rm aoc cargo clippy --all-targets -- -D warnings
+```
+
+### Bilan initial
+
+| Indicateur | Résultat |
+|---|---|
+| Tests unitaires | 22/22 |
+| Avertissements Clippy | 0 |
+| Dépendances externes | 0 |
+
+## Performances
+
+Les solutions sont exécutées en mode Release.
+
+Le temps de compilation n'est pas inclus dans les mesures.
+
+Le temps de lecture des fichiers est mesuré séparément.
+Le temps de résolution inclut le traitement des données
+effectué par chaque solution.
+
+Le benchmark réalise jusqu'à 100 exécutions, avec un budget
+indicatif de deux secondes par partie.
+
+Il mesure :
+
+- Le temps minimum.
+- Le temps maximum.
+- Le temps moyen.
+- Le temps médian.
+- Le nombre d'exécutions.
+- La cohérence des résultats.
+
+Le budget temporel ne constitue pas un timeout.
+
+### Tableau des performances
+
+Les temps de référence correspondent à la médiane des benchmarks
+réalisés avec les données personnelles.
+
+| Jour | Partie 1 | Partie 2 | Complexité P1 | Complexité P2 |
+|---|---|---|---|---|
+| 01 | — | — | — | — |
+| 02 | — | — | — | — |
+| 03 | — | — | — | — |
+| 04 | — | — | — | — |
+| 05 | — | — | — | — |
+| 06 | — | — | — | — |
+| 07 | — | — | — | — |
+| 08 | — | — | — | — |
+| 09 | — | — | — | — |
+| 10 | — | — | — | — |
+| 11 | — | — | — | — |
+| 12 | — | — | — | — |
+
+## Objectifs de performance
+
+| Temps | Évaluation |
+|---|---|
+| Moins de 10 ms | Excellent |
+| 10 à 100 ms | Très bon |
+| 100 ms à 1 s | Correct |
+| 1 à 15 s | À étudier |
+| Plus de 15 s | À optimiser |
+
+Ces seuils sont des objectifs internes au projet.
+Ils ne constituent pas une mesure universelle de la qualité
+d'un algorithme.
+
+## Conventions de développement
+
+- Variables et fonctions en anglais.
+- Commentaires et documentation en français.
+- Solutions indépendantes pour chaque journée.
+- Bibliothèque standard privilégiée.
+- Tests des exemples et des cas particuliers.
+- Complexité temporelle et mémoire documentée.
+- Optimisations expliquées.
+- Validation manuelle des réponses sur Advent of Code.
+
+## Conventions Git
+
+### Initialisation du projet
+
+```text
+AOC2026 V0.1 1/5 - Initialisation du projet Rust
+AOC2026 V0.1 2/5 - Configuration Docker Compose
+AOC2026 V0.1 3/5 - Programme principal et CLI
+AOC2026 V0.1 4/5 - Outils communs et benchmarks
+AOC2026 V0.1 5/5 - Documentation et validation finale
+```
+
+### Résolution quotidienne
+
+```text
+AOC2026 Day 01 - Part 1
+AOC2026 Day 01 - Part 2
+AOC2026 Day 01 - Optimisation et documentation
+```
+
+## Liens utiles
+
+- [Advent of Code 2026](https://adventofcode.com/2026)
+- [The Rust Programming Language](https://doc.rust-lang.org/book/)
+- [Rust Standard Library](https://doc.rust-lang.org/std/)
+- [Rust by Example](https://doc.rust-lang.org/rust-by-example/)
+
