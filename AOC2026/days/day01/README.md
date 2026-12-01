@@ -5,7 +5,7 @@
 ## Progression
 
 - [x] Traduction de la partie 1
-- [ ] Partie 1 validée
+- [x] Partie 1 validée
 - [ ] Partie 2 validée
 - [ ] Tests
 - [ ] Benchmark
@@ -76,7 +76,7 @@ Voir [solution.rs](solution.rs).
 | Données | Résultat |
 |---|---:|
 | Exemple officiel | 186276 |
-| Données personnelles | À compléter |
+| Données personnelles | 33712536 ⭐ |
 
 ## 4. Partie 2
 
@@ -98,7 +98,7 @@ d'identifiants distincts.
 
 | Partie | Minimum | Moyenne | Médiane | Maximum |
 |---|---|---|---|---|
-| Partie 1 | — | — | — | — |
+| Partie 1 | 63,152 µs | 64,902 µs | 64,386 µs | 91,599 µs |
 | Partie 2 | — | — | — | — |
 
 ## 7. Notions Rust découvertes
