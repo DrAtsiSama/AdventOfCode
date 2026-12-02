@@ -1,6 +1,9 @@
 #[path = "../days/day01/solution.rs"]
 mod day01;
 
+#[path = "../days/day02/solution.rs"]
+mod day02;
+
 /// Signature commune des fonctions de résolution.
 pub type Solver = fn(&str) -> Result<String, String>;
 
@@ -13,12 +16,20 @@ pub struct Day {
 }
 
 /// Registre des journées implémentées.
-pub static DAYS: &[Day] = &[Day {
-    number: 1,
-    title: "Dusty Shed",
-    part1: day01::part1,
-    part2: day01::part2,
-}];
+pub static DAYS: &[Day] = &[
+    Day {
+        number: 1,
+        title: "Dusty Shed",
+        part1: day01::part1,
+        part2: day01::part2,
+    },
+    Day {
+        number: 2,
+        title: "Fulminating Farmland",
+        part1: day02::part1,
+        part2: day02::part2,
+    },
+];
 
 /// Recherche une journée à partir de son numéro.
 pub fn find_day(number: u8) -> Option<&'static Day> {

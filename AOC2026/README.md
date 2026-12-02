@@ -28,14 +28,14 @@
 
 ### Calendrier 2026
 
-**Étoiles obtenues : 2 / 24**
+**Étoiles obtenues : 3 / 24**
 
-`██░░░░░░░░░░░░░░░░░░` **8,33 %**
+`███░░░░░░░░░░░░░░░░░` **12,50 %**
 
 | Jour | Exercice | Partie 1 | Partie 2 | Documentation |
 |---|---|---|---|---|
 | 01 | [Dusty Shed](days/day01/README.md) | ⭐ | ⭐ | ✅ |
-| 02 | À découvrir | ⬜ | ⬜ | ⬜ |
+| 02 | [Fulminating Farmland](days/day02/README.md) | ⭐ | ⬜ | 🔄 |
 | 03 | À découvrir | ⬜ | ⬜ | ⬜ |
 | 04 | À découvrir | ⬜ | ⬜ | ⬜ |
 | 05 | À découvrir | ⬜ | ⬜ | ⬜ |
@@ -285,7 +285,7 @@ La méthodologie exacte est documentée pour chaque journée.
 | Jour | Partie 1 | Partie 2 | Complexité P1 | Complexité P2 |
 |---|---|---|---|---|
 | 01 | 31,940 µs | 31,591 µs | O(n)* | O(n)* |
-| 02 | — | — | — | — |
+| 02 | 2,144 µs | — | O(n) | — |
 | 03 | — | — | — | — |
 | 04 | — | — | — | — |
 | 05 | — | — | — | — |
