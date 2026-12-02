@@ -28,14 +28,14 @@
 
 ### Calendrier 2026
 
-**Étoiles obtenues : 3 / 24**
+**Étoiles obtenues : 4 / 24**
 
-`███░░░░░░░░░░░░░░░░░` **12,50 %**
+`███░░░░░░░░░░░░░░░░░` **16,67 %**
 
 | Jour | Exercice | Partie 1 | Partie 2 | Documentation |
 |---|---|---|---|---|
 | 01 | [Dusty Shed](days/day01/README.md) | ⭐ | ⭐ | ✅ |
-| 02 | [Fulminating Farmland](days/day02/README.md) | ⭐ | ⬜ | 🔄 |
+| 02 | [Fulminating Farmland](days/day02/README.md) | ⭐ | ⭐ | 🔄 |
 | 03 | À découvrir | ⬜ | ⬜ | ⬜ |
 | 04 | À découvrir | ⬜ | ⬜ | ⬜ |
 | 05 | À découvrir | ⬜ | ⬜ | ⬜ |
@@ -221,18 +221,18 @@ docker compose run --rm aoc cargo clippy --all-targets -- -D warnings
 | Avertissements Clippy | 0 |
 | Dépendances externes | 0 |
 
-### Bilan actuel — Après le jour 01
+### Bilan actuel — Jour 02 en cours
 
 | Indicateur | Résultat |
 |---|---|
 | Tests de l'infrastructure | 22/22 |
-| Tests fonctionnels des journées | 31/31 |
-| Total des tests fonctionnels | 53/53 |
+| Tests fonctionnels des journées | 62/62 |
+| Total des tests fonctionnels | 84/84 |
 | Benchmarks facultatifs | 1 |
 | Avertissements Clippy | 0 |
 | Dépendances externes | 0 |
 | Journées terminées | 1/12 |
-| Étoiles obtenues | 2/24 |
+| Étoiles obtenues | 4/24 |
 
 ## Performances
 
@@ -285,7 +285,7 @@ La méthodologie exacte est documentée pour chaque journée.
 | Jour | Partie 1 | Partie 2 | Complexité P1 | Complexité P2 |
 |---|---|---|---|---|
 | 01 | 31,940 µs | 31,591 µs | O(n)* | O(n)* |
-| 02 | 2,144 µs | — | O(n) | — |
+| 02 | 2,114 µs | 11,205 µs | O(n) | O(n) |
 | 03 | — | — | — | — |
 | 04 | — | — | — | — |
 | 05 | — | — | — | — |

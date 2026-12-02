@@ -8,89 +8,73 @@ https://adventofcode.com/2026/day/2
 
 ## Partie 1
 
-Tu voyages à bord du train jusqu'à son premier arrêt : une grande ferme entourée de champs. Les elfes t'expliquent que tu n'es pas réellement ici pour récupérer quoi que ce soit que la ferme cultive. Apparemment, cette ferme collecte également le *tonnerre* des orages qui passent à proximité. Cela explique les grondements étonnants provenant des caisses en cours de chargement dans le train.
+--- Day 2: Fulminating Farmland ---
 
-Dans une tentative de t'éloigner du bruit, tu pars te promener et explorer une partie de la ferme. Après quelques minutes, tu rencontres des elfes en train de bricoler un *robot* à l'apparence intrigante.
+You ride the train to its first stop: a large farm surrounded by fields. The Elves explain that you're not actually here for anything the farm grows; apparently, this farm also collects thunder from passing storms. This explains the surprisingly rumbly crates being loaded onto the train.
 
-Après une brève conversation, tu apprends que le travail du robot consiste à suivre une longue série de *points de passage* colorés, en arrosant, fertilisant et désherbant automatiquement sur son chemin. Les elfes essaient de déterminer quelle distance le programme actuel du robot lui fera parcourir.
+In an attempt to distance yourself from the noise, you take a walk and explore some of the farm. After a few minutes, you come across some Elves tinkering with an interesting-looking robot.
 
-Les points de passage apparaissent selon un motif répétitif de six couleurs : rouge (`r`), orange (`o`), jaune (`y`), vert (`g`), bleu (`b`) et violet (`v`).
+From a brief conversation, you learn that the robot's job is to follow a long series of colorful waypoints, automatically watering, fertilizing, and weeding as it travels. The Elves are trying to figure out how far the robot's current program will take it.
 
-Le robot commence sur un point de passage rouge. Les premiers points de passage ressemblent donc à ceci :
+The waypoints appear in a repeating pattern of six colors: red (r), orange (o), yellow (y), green (g), blue (b), and violet (v). The robot starts at a red waypoint. So, the first few waypoints look like this:
 
-```text
 roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv...
-```
 
-Le robot possède un *programme* (tes données d'entrée) qui lui indique la couleur du prochain point de passage à atteindre.
+The robot has a program (your puzzle input) which tells it which color of waypoint to go to next. The robot always goes to the very next waypoint of the indicated color. So, if the robot were at a red waypoint, an instruction of o would cause it to travel a distance of 1 (to the waypoint directly in front of it), while an instruction of r would cause it to travel a distance of 6 before it found the next red waypoint.
 
-Le robot se dirige toujours vers le tout prochain point de passage de la couleur indiquée.
-
-Ainsi, si le robot se trouvait sur un point de passage rouge, une instruction `o` lui ferait parcourir une distance de `1`, jusqu'au point de passage situé directement devant lui. En revanche, une instruction `r` lui ferait parcourir une distance de `6` avant de trouver le prochain point de passage rouge.
-
-Par exemple, en utilisant `^` pour indiquer la position actuelle du robot, supposons que celui-ci possède le programme `obbvb` :
-
-```text
-roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv
-^ position initiale du robot
+For example, using ^ to mark the robot's current position, suppose the robot had a program of obbvb:
 
 roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv
- ^ le robot parcourt une distance de 1 jusqu'au prochain point orange
+^ initial robot position
 
 roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv
-    ^ le robot parcourt une distance de 3 jusqu'au prochain point bleu
+ ^ robot travels distance 1 to next orange waypoint
 
 roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv
-          ^ le robot parcourt une distance de 6 jusqu'au prochain point bleu
+    ^ robot travels distance 3 to next blue waypoint
 
 roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv
-           ^ le robot parcourt une distance de 1 jusqu'au prochain point violet
+          ^ robot travels distance 6 to next blue waypoint
 
 roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv
-                ^ le robot parcourt une distance de 5 jusqu'au prochain point bleu
-```
+           ^ robot travels distance 1 to next violet waypoint
 
-Après avoir exécuté ces instructions, le robot a parcouru une distance totale de **16**.
+roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv
+                ^ robot travels distance 5 to next blue waypoint
 
-Voici quelques exemples supplémentaires :
+After these instructions, the robot has traveled a total distance of 16.
 
-- Un robot possédant le programme `roygbv` parcourrait une distance totale de **11**.
-- Un robot possédant le programme `vbgyor` parcourrait une distance totale de **30**.
-- Un robot possédant le programme `vvvvvv` parcourrait une distance totale de **35**.
+Here are a few more examples:
 
-Cependant, le véritable programme du robot est beaucoup plus long.
+    A robot with program roygbv would travel a total distance of 11.
+    A robot with program vbgyor would travel a total distance of 30.
+    A robot with program vvvvvv would travel a total distance of 35.
 
-**En commençant sur un point de passage rouge, quelle distance le programme ferait-il parcourir au robot ?**
+However, the robot's actual program is much longer. Starting at a red waypoint, what distance would the program cause the robot to travel?
 
 ## Partie 2
 
-Malheureusement, tu as confirmé les soupçons des elfes : ce programme ne permettra tout simplement pas au robot d'aller suffisamment loin.
+Unfortunately, you've confirmed the Elves' suspicions: this program simply won't take the robot far enough.
 
-Les elfes pourraient simplement donner un programme plus long au robot, mais certaines touches de leur clavier sont cassées. Ils ne peuvent donc pas saisir les lettres dont ils ont besoin. La seule chose qu'ils peuvent faire est de réorganiser les couleurs du programme existant.
+The Elves would just give the robot a longer program, but some of the keys on their keyboard are broken, so they can't type the letters they need. The only thing they can do is rearrange the colors in the existing program.
 
-Cependant, ils connaissent une astuce permettant au robot de parcourir de longues distances. Chaque fois que le robot est sur le point de se déplacer, il doit toujours recevoir l'instruction qui lui fera parcourir la plus grande distance possible.
+However, they do know a trick for making the robot travel long distances. Whenever the robot is about to move, it should always get the instruction that would cause it to move the furthest. So, if the robot is at an orange waypoint, it would be best if the robot's next instruction were o (for distance 6); if there aren't any o instructions left, the next-best instruction would be r (for distance 5), and so on.
 
-Ainsi, si le robot se trouve sur un point de passage orange, la meilleure instruction suivante serait `o` (pour une distance de 6). S'il ne reste aucune instruction `o`, la deuxième meilleure instruction serait `r` (pour une distance de 5), et ainsi de suite.
+So, your job is to rearrange the colors in the robot's program so that each color causes the robot to move as far as possible. For example, suppose the robot had an initial program of rybryb:
 
-Ton travail consiste donc à réorganiser les couleurs du programme du robot afin que chaque couleur lui fasse parcourir la plus grande distance possible.
+    The robot starts at a red waypoint.
+    The first instruction in the rearranged program could be r (distance 6), y (distance 2), or b (distance 4), so the first instruction should be r.
+    The next instruction could again be r (distance 6), y (distance 2), or b (distance 4), so the next instruction should be r.
+    Next, there are no more r instructions left to use; the options are y (distance 2) or b (distance 4). So, the next instruction should be b.
+    Now, the options are b (distance 6) or y (distance 4), so the next instruction should again be b.
+    Finally, the only instructions left are all y, so the last two instructions will both be y (distance 4, then distance 6).
 
-Par exemple, supposons que le robot possède initialement le programme `rybryb` :
+So, the program rybryb could be rearranged into rrbbyy, giving a total distance of 32.
 
-- Le robot commence sur un point de passage rouge.
-- La première instruction du programme réorganisé pourrait être `r` (distance 6), `y` (distance 2) ou `b` (distance 4). La première instruction doit donc être `r`.
-- L'instruction suivante pourrait de nouveau être `r` (distance 6), `y` (distance 2) ou `b` (distance 4). La prochaine instruction doit donc également être `r`.
-- Il ne reste désormais plus aucune instruction `r`. Les possibilités sont `y` (distance 2) ou `b` (distance 4). La prochaine instruction doit donc être `b`.
-- Les possibilités sont maintenant `b` (distance 6) ou `y` (distance 4). La prochaine instruction doit donc de nouveau être `b`.
-- Enfin, les seules instructions restantes sont des `y`. Les deux dernières instructions seront donc toutes les deux `y` (distance 4, puis distance 6).
+Here are a few more examples:
 
-Le programme `rybryb` peut ainsi être réorganisé en `rrbbyy`, donnant une distance totale de **32**.
+    The program vrvbvg could be rearranged into rvvvbg, a total distance of 33.
+    The program groovyyoyo could be rearranged for a total distance of 55.
+    The program roygbvroygbvroygbv could be rearranged for a total distance of 103.
 
-Voici quelques exemples supplémentaires :
-
-- Le programme `vrvbvg` peut être réorganisé en `rvvvbg`, pour une distance totale de **33**.
-- Le programme `groovyyoyo` peut être réorganisé pour obtenir une distance totale de **55**.
-- Le programme `roygbvroygbvroygbv` peut être réorganisé pour obtenir une distance totale de **103**.
-
-Utilise l'astuce des elfes pour réorganiser les instructions du programme.
-
-**En commençant sur un point de passage rouge, quelle distance le programme réorganisé ferait-il parcourir au robot ?**
+Use the Elves' trick to rearrange the instructions in the program. Starting at a red waypoint, what distance would the rearranged program cause the robot to travel?

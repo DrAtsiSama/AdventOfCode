@@ -92,3 +92,66 @@ entre une et six unités.
 - Aucun avertissement Clippy.
 - Première étoile obtenue.
 
+
+## Validation intermédiaire — Partie 2
+
+### Résultats
+
+| Données | Résultat |
+|---|---:|
+| Exemple officiel rybryb | 32 |
+| Exemple officiel vrvbvg | 33 |
+| Exemple officiel groovyyoyo | 55 |
+| Exemple officiel roygbvroygbvroygbv | 103 |
+| Exemple commun obbvb | 25 |
+| Données personnelles | 5431 ⭐ |
+
+### Analyse des données personnelles
+
+Le programme contient 906 instructions.
+
+| Couleur | Instruction | Occurrences |
+|---|---|---:|
+| Rouge | r | 160 |
+| Orange | o | 113 |
+| Jaune | y | 186 |
+| Vert | g | 0 |
+| Bleu | b | 187 |
+| Violet | v | 260 |
+| Total | | 906 |
+
+La distance maximale théorique est de 5436 unités.
+
+### Implémentation V1
+
+Utilisation d'un algorithme glouton sélectionnant,
+à chaque étape, la couleur disponible permettant
+le déplacement le plus important.
+
+Les occurrences des couleurs sont conservées dans
+un tableau fixe de six compteurs.
+
+### Complexité
+
+| Partie | Temps | Mémoire auxiliaire |
+|---|---|---|
+| Partie 1 | O(n) | O(1) |
+| Partie 2 | O(n) | O(1) |
+
+### Benchmark V1
+
+100 exécutions par partie en mode Release.
+
+| Partie | Minimum | Moyenne | Médiane | Maximum |
+|---|---:|---:|---:|---:|
+| Partie 1 | 2,090 µs | 2,300 µs | 2,114 µs | 8,308 µs |
+| Partie 2 | 10,908 µs | 11,728 µs | 11,205 µs | 34,989 µs |
+
+### Validation
+
+- 31 tests fonctionnels du jour 02 réussis.
+- 84 tests fonctionnels du projet réussis.
+- Aucun avertissement Clippy.
+- Deux étoiles obtenues.
+- Optimisations et documentation finale à réaliser.
+

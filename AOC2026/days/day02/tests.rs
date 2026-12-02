@@ -80,3 +80,83 @@ fn validate_color_indices() {
 
     assert_eq!(color_index(b'x'), None);
 }
+
+#[test]
+fn official_example_part2() {
+    assert_eq!(part2("rybryb").unwrap(), "32");
+}
+
+#[test]
+fn official_part2_second_example() {
+    assert_eq!(part2("vrvbvg").unwrap(), "33");
+}
+
+#[test]
+fn official_part2_third_example() {
+    assert_eq!(part2("groovyyoyo").unwrap(), "55");
+}
+
+#[test]
+fn official_part2_fourth_example() {
+    assert_eq!(part2("roygbvroygbvroygbv").unwrap(), "103");
+}
+
+#[test]
+fn count_color_occurrences() {
+    assert_eq!(count_colors("rybryb").unwrap(), [2, 0, 2, 0, 2, 0]);
+}
+
+#[test]
+fn part2_empty_program() {
+    assert_eq!(part2("").unwrap(), "0");
+}
+
+#[test]
+fn part2_single_red() {
+    assert_eq!(part2("r").unwrap(), "6");
+}
+
+#[test]
+fn part2_single_orange() {
+    assert_eq!(part2("o").unwrap(), "1");
+}
+
+#[test]
+fn part2_single_violet() {
+    assert_eq!(part2("v").unwrap(), "5");
+}
+
+#[test]
+fn part2_repeated_red() {
+    assert_eq!(part2("rrrrrr").unwrap(), "36");
+}
+
+#[test]
+fn part2_repeated_violet() {
+    assert_eq!(part2("vvvvvv").unwrap(), "35");
+}
+
+#[test]
+fn part2_all_colors_once() {
+    assert_eq!(part2("roygbv").unwrap(), "31");
+}
+
+#[test]
+fn part2_independent_of_initial_order() {
+    assert_eq!(part2("rybryb").unwrap(), part2("rrbbyy").unwrap());
+}
+
+#[test]
+fn part2_accept_trailing_newline() {
+    assert_eq!(part2("rybryb\n").unwrap(), "32");
+}
+
+#[test]
+fn part2_reject_invalid_instruction() {
+    assert!(part2("ryxryb").is_err());
+}
+
+#[test]
+fn part2_reject_internal_whitespace() {
+    assert!(part2("ryb ryb").is_err());
+}

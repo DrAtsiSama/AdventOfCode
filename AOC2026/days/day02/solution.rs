@@ -62,9 +62,77 @@ pub fn part1(input: &str) -> Result<String, String> {
     distance_v1(input).map(|distance| distance.to_string())
 }
 
-/// Partie 2 : en attente de déblocage.
-pub fn part2(_input: &str) -> Result<String, String> {
-    Err("La partie 2 n'est pas encore implémentée.".to_string())
+/// Compte les occurrences de chaque couleur du programme.
+fn count_colors(input: &str) -> Result<[usize; 6], String> {
+    let mut counts = [0_usize; 6];
+
+    for (index, instruction) in input.trim().bytes().enumerate() {
+        let color = color_index(instruction).ok_or_else(|| {
+            format!(
+                "Instruction invalide à la position {} : {:?}",
+                index + 1,
+                char::from(instruction)
+            )
+        })?;
+
+        counts[color] += 1;
+    }
+
+    Ok(counts)
+}
+
+/// V1 : sélection gloutonne, instruction par instruction.
+fn greedy_distance_v1(input: &str) -> Result<u64, String> {
+    let mut counts = count_colors(input)?;
+
+    // Le robot commence sur un point rouge.
+    let mut current = 0_usize;
+    let mut distance = 0_u64;
+
+    loop {
+        let mut best_target = None;
+        let mut best_distance = 0_usize;
+
+        // Examiner toutes les couleurs encore disponibles.
+        for (target, &count) in counts.iter().enumerate() {
+            if count == 0 {
+                continue;
+            }
+
+            // Calculer le déplacement dans le cycle.
+            // Le résultat est toujours compris entre 1 et 6.
+            let movement = 1 + (target + COLORS.len() - 1 - current) % COLORS.len();
+
+            // Conserver le déplacement le plus important.
+            if movement > best_distance {
+                best_distance = movement;
+                best_target = Some(target);
+            }
+        }
+
+        // Aucune couleur restante : programme terminé.
+        let Some(target) = best_target else {
+            break;
+        };
+
+        // Consommer une instruction de la couleur retenue.
+        counts[target] -= 1;
+
+        // Comptabiliser le déplacement.
+        distance = distance
+            .checked_add(best_distance as u64)
+            .ok_or("Dépassement numérique de la distance.")?;
+
+        // Mettre à jour la position du robot.
+        current = target;
+    }
+
+    Ok(distance)
+}
+
+/// Partie 2 : réorganiser les instructions selon la stratégie gloutonne.
+pub fn part2(input: &str) -> Result<String, String> {
+    greedy_distance_v1(input).map(|distance| distance.to_string())
 }
 
 #[cfg(test)]
