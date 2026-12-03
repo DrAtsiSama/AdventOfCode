@@ -36,7 +36,7 @@
 |---|---|---|---|---|
 | 01 | [Dusty Shed](days/day01/README.md) | ⭐ | ⭐ | ✅ |
 | 02 | [Fulminating Farmland](days/day02/README.md) | ⭐ | ⭐ | ✅ |
-| 03 | [Foggy Forest](days/day03/README.md) | ⭐ | ⭐ | 🔄 |
+| 03 | [Foggy Forest](days/day03/README.md) | ⭐ | ⭐ | ✅ |
 | 04 | À découvrir | ⬜ | ⬜ | ⬜ |
 | 05 | À découvrir | ⬜ | ⬜ | ⬜ |
 | 06 | À découvrir | ⬜ | ⬜ | ⬜ |
@@ -221,17 +221,17 @@ docker compose run --rm aoc cargo clippy --all-targets -- -D warnings
 | Avertissements Clippy | 0 |
 | Dépendances externes | 0 |
 
-### Bilan actuel — Jour 03 en cours
+### Bilan actuel — Jour 03 terminé
 
 | Indicateur | Résultat |
 |---|---|
 | Tests de l'infrastructure | 22/22 |
-| Tests fonctionnels des journées | 143/143 |
-| Total des tests fonctionnels | 165/165 |
-| Benchmarks facultatifs | 2 |
+| Tests fonctionnels des journées | 206/206 |
+| Total des tests fonctionnels | 228/228 |
+| Benchmarks facultatifs | 3 |
 | Avertissements Clippy | 0 |
 | Dépendances externes | 0 |
-| Journées terminées | 2/12 |
+| Journées terminées | 3/12 |
 | Étoiles obtenues | 6/24 |
 
 ## Performances
@@ -286,7 +286,7 @@ La méthodologie exacte est documentée pour chaque journée.
 |---|---|---|---|---|
 | 01 | 31,940 µs | 31,591 µs | O(n)* | O(n)* |
 | 02 | 778 ns | 2,061 µs | O(n) | O(n) |
-| 03 | 153,065 µs | 6,789 ms | O(n³) | O(n⁴) |
+| 03 | 46,716 µs | 1,565342 ms | O(n³)* | O(n⁴)* |
 | 04 | — | — | — | — |
 | 05 | — | — | — | — |
 | 06 | — | — | — | — |
@@ -300,6 +300,11 @@ La méthodologie exacte est documentée pour chaque journée.
 * Jour 01 : complexité O(n) lorsque le tableau fixe est
 utilisé. En cas de repli vers la HashMap, la complexité
 moyenne est O(n + k).
+
+* Jour 03 : complexités maximales pour une grille carrée
+entièrement remplie. Les bornes tenant compte du nombre
+d'arbres sont détaillées dans le README de la journée.
+Les versions retenues sont V5 pour P1 et V4 pour P2.
 
 ## Objectifs de performance
 
