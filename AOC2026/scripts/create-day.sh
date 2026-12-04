@@ -39,6 +39,11 @@ mkdir -p "$directory"
 touch "$directory/input.txt"
 touch "$directory/example.txt"
 
+# Les exemples spécifiques sont facultatifs.
+# Créer example_part1.txt ou example_part2.txt
+# uniquement lorsque l'énoncé le nécessite.
+
+
 # Énoncé original.
 cat > "$directory/prompt.md" <<PROMPT
 # Day ${day_number}

@@ -7,7 +7,7 @@ use days::{Day, Solver};
 use std::env;
 use std::process::ExitCode;
 use utils::benchmark::{benchmark, format_duration, measure};
-use utils::input::read_input;
+use utils::input::{read_input, resolve_input_path};
 
 fn main() -> ExitCode {
     // Une erreur est affichée proprement dans le terminal
@@ -84,20 +84,43 @@ fn run_day(day: &Day, cli: &Cli) -> Result<(), String> {
         }
     );
 
-    // La lecture des données est mesurée séparément
-    // afin de ne pas fausser le temps des algorithmes.
-    let (input, duration) = measure(|| read_input(day.number, cli.example));
+    // Conservation du dernier fichier chargé.
+    // Les deux parties peuvent partager les mêmes données.
+    let mut cached_input: Option<(std::path::PathBuf, String)> = None;
 
-    let input = input?;
+    for (number, solver) in [(1_u8, day.part1), (2_u8, day.part2)] {
+        let selected = match cli.part {
+            Part::One => number == 1,
+            Part::Two => number == 2,
+            Part::Both => true,
+        };
 
-    println!("Lecture : {}", format_duration(duration));
+        if !selected {
+            continue;
+        }
 
-    if matches!(cli.part, Part::One | Part::Both) {
-        run_part(1, day.part1, &input, cli.benchmark)?;
-    }
+        let path = resolve_input_path(day.number, cli.example, number)?;
 
-    if matches!(cli.part, Part::Two | Part::Both) {
-        run_part(2, day.part2, &input, cli.benchmark)?;
+        let needs_read = cached_input
+            .as_ref()
+            .is_none_or(|(cached_path, _)| cached_path != &path);
+
+        if needs_read {
+            // La lecture reste mesurée séparément
+            // du temps de résolution.
+            let (input, duration) = measure(|| read_input(&path));
+
+            println!("Fichier : {}", path.display());
+            println!("Lecture : {}", format_duration(duration));
+
+            cached_input = Some((path, input?));
+        } else {
+            println!("Fichier : {} (réutilisé)", path.display());
+        }
+
+        let (_, input) = cached_input.as_ref().ok_or("Aucune donnée chargée.")?;
+
+        run_part(number, solver, input, cli.benchmark)?;
     }
 
     Ok(())

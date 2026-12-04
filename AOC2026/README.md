@@ -26,6 +26,17 @@
 | 4/5 | Outils communs et benchmarks | ✅ |
 | 5/5 | Documentation et validation finale | ✅ |
 
+### Environnement de développement — V0.2
+
+`████████████████████` **100 % — 4/4**
+
+| Étape | Description | État |
+|---|---|---|
+| 1/4 | Gestion des exemples spécifiques | ✅ |
+| 2/4 | Adaptation du programme principal | ✅ |
+| 3/4 | Tests et vérification des régressions | ✅ |
+| 4/4 | Documentation et validation finale | ✅ |
+
 ### Calendrier 2026
 
 **Étoiles obtenues : 8 / 24**
@@ -79,6 +90,8 @@ AOC2026/
 ├── days/
 │   └── dayXX/
 │       ├── example.txt
+│       ├── example_part1.txt (facultatif)
+│       ├── example_part2.txt (facultatif)
 │       ├── input.txt
 │       ├── prompt.md
 │       ├── README.md
@@ -142,6 +155,20 @@ Vérifier le fonctionnement du programme :
 
 Les arguments peuvent être combinés.
 
+### Sélection des exemples — V0.2
+
+En mode exemple, chaque partie utilise en priorité
+son fichier spécifique lorsqu'il existe :
+
+- Partie 1 : example_part1.txt.
+- Partie 2 : example_part2.txt.
+- En leur absence : example.txt.
+
+En mode personnel, les deux parties utilisent input.txt.
+
+Lorsque les deux parties utilisent le même fichier,
+les données ne sont chargées qu'une seule fois.
+
 Exemple : benchmark de la première partie du jour 1
 avec les données d'exemple.
 
@@ -167,7 +194,9 @@ La journée doit ensuite être enregistrée dans `src/days.rs`.
 | `prompt.md` | Énoncé original |
 | `README.md` | Traduction française, démarche et documentation |
 | `input.txt` | Données personnelles |
-| `example.txt` | Données d'exemple |
+| `example.txt` | Données d'exemple communes |
+| `example_part1.txt` | Exemple spécifique P1 (facultatif) |
+| `example_part2.txt` | Exemple spécifique P2 (facultatif) |
 | `solution.rs` | Solutions Rust commentées |
 | `tests.rs` | Tests unitaires |
 
@@ -225,9 +254,9 @@ docker compose run --rm aoc cargo clippy --all-targets -- -D warnings
 
 | Indicateur | Résultat |
 |---|---|
-| Tests de l'infrastructure | 22/22 |
+| Tests de l'infrastructure | 31/31 |
 | Tests fonctionnels des journées | 270/270 |
-| Total des tests fonctionnels | 292/292 |
+| Total des tests fonctionnels | 301/301 |
 | Benchmarks facultatifs | 3 |
 | Avertissements Clippy | 0 |
 | Dépendances externes | 0 |
