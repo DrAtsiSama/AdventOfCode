@@ -94,9 +94,29 @@ pub fn part1(input: &str) -> Result<String, String> {
     total_instructions_v1(input).map(|result| result.to_string())
 }
 
-/// Partie 2 : en attente de l'énoncé.
-pub fn part2(_input: &str) -> Result<String, String> {
-    Err("Partie 2 non implémentée.".to_string())
+/// Reconstruit le code-barres unique en supprimant
+/// les retours à la ligne et les espaces périphériques.
+fn concatenate_barcodes(input: &str) -> String {
+    let mut barcode = String::with_capacity(input.len());
+
+    for line in input.lines() {
+        barcode.push_str(line.trim());
+    }
+
+    barcode
+}
+
+/// Recherche la période minimale du code-barres géant.
+fn giant_barcode_v1(input: &str) -> Result<u64, String> {
+    let barcode = concatenate_barcodes(input);
+
+    minimum_instructions_v1(&barcode).map(|result| result as u64)
+}
+
+/// Partie 2 : nombre minimal d'instructions
+/// pour reproduire le code-barres unique.
+pub fn part2(input: &str) -> Result<String, String> {
+    giant_barcode_v1(input).map(|result| result.to_string())
 }
 
 #[cfg(test)]

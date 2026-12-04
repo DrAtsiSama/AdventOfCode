@@ -92,3 +92,34 @@ N représente le nombre de codes-barres et L leur longueur maximale.
 | Médiane | 284,255 µs |
 | Exécutions | 100 |
 
+
+## Bilan intermédiaire — Partie 2
+
+### Résultats
+
+| Données | Résultat |
+|---|---:|
+| Exemple officiel | 16 |
+| Données personnelles | 1696 |
+
+### V1 — Réutilisation de la recherche de période
+
+Les lignes sont concaténées afin de reconstruire un unique
+code-barres de 20 000 caractères.
+
+La recherche de période minimale utilise ensuite le même
+algorithme que pour la première partie.
+
+### Complexité
+
+- Temps : O(n²)
+- Mémoire auxiliaire : O(n)
+
+n représente la longueur du code-barres concaténé.
+
+### Limitation identifiée
+
+La CLI V0.1 utilise un fichier example.txt commun aux deux
+parties. Une évolution V0.2 permettra de sélectionner un
+fichier d'exemple spécifique à chaque partie.
+

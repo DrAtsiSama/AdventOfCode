@@ -28,16 +28,16 @@
 
 ### Calendrier 2026
 
-**Étoiles obtenues : 6 / 24**
+**Étoiles obtenues : 8 / 24**
 
-`█████░░░░░░░░░░░░░░░` **25,00 %**
+`███████░░░░░░░░░░░░░` **33,33 %**
 
 | Jour | Exercice | Partie 1 | Partie 2 | Documentation |
 |---|---|---|---|---|
 | 01 | [Dusty Shed](days/day01/README.md) | ⭐ | ⭐ | ✅ |
 | 02 | [Fulminating Farmland](days/day02/README.md) | ⭐ | ⭐ | ✅ |
 | 03 | [Foggy Forest](days/day03/README.md) | ⭐ | ⭐ | ✅ |
-| 04 | À découvrir | ⬜ | ⬜ | ⬜ |
+| 04 | [Perilous Pier](days/day04/README.md) | ⭐ | ⭐ | 🔄 |
 | 05 | À découvrir | ⬜ | ⬜ | ⬜ |
 | 06 | À découvrir | ⬜ | ⬜ | ⬜ |
 | 07 | À découvrir | ⬜ | ⬜ | ⬜ |
@@ -221,18 +221,18 @@ docker compose run --rm aoc cargo clippy --all-targets -- -D warnings
 | Avertissements Clippy | 0 |
 | Dépendances externes | 0 |
 
-### Bilan actuel — Jour 03 terminé
+### Bilan actuel — Jour 04 en cours
 
 | Indicateur | Résultat |
 |---|---|
 | Tests de l'infrastructure | 22/22 |
-| Tests fonctionnels des journées | 206/206 |
-| Total des tests fonctionnels | 228/228 |
+| Tests fonctionnels des journées | 270/270 |
+| Total des tests fonctionnels | 292/292 |
 | Benchmarks facultatifs | 3 |
 | Avertissements Clippy | 0 |
 | Dépendances externes | 0 |
 | Journées terminées | 3/12 |
-| Étoiles obtenues | 6/24 |
+| Étoiles obtenues | 8/24 |
 
 ## Performances
 

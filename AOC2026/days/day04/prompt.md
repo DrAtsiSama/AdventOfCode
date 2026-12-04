@@ -70,4 +70,47 @@ Détermine le nombre minimal d'instructions nécessaires pour réimprimer chaque
 
 **Quel est le nombre total d'instructions nécessaires ?**
 
-## Part Two
+## Partie 2
+
+Tu transmets les instructions de l'imprimante de codes-barres aux Elfes, mais il semble qu'il y ait eu un malentendu.
+
+Le document qu'ils t'ont donné n'était pas une liste de codes-barres : il s'agissait d'un seul et unique code-barres !
+
+Ils ne savent pas vraiment comment tous ces retours à la ligne aléatoires se sont retrouvés dans le document.
+
+Commence par supprimer tous les retours à la ligne du document. Tu obtiendras ainsi le véritable code-barres, particulièrement long, qui doit être réimprimé.
+
+Par exemple, supposons que le document initial soit le suivant :
+
+```
+rro??
+?g
+?g???
+??r?????
+??g?
+??
+yy?v?o
+???v
+b?g??
+?y??v?or
+????r?o
+??
+?????
+?r??v?r
+```
+
+En supprimant les espaces superflus et les retours à la ligne, tu obtiens ce long code-barres :
+
+```
+rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r
+```
+
+Tu dois toujours trouver la séquence d'instructions la plus courte permettant à l'imprimante de reproduire le code-barres.
+
+Dans cet exemple, cela nécessite un minimum de **16 instructions**, telles que :
+
+```
+rrovbrgogryybvro
+```
+
+**Quel est le nombre minimal d'instructions nécessaires pour réimprimer cet unique code-barres gigantesque ?**

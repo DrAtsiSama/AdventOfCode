@@ -212,3 +212,188 @@ fn personal_input_part1() {
     assert_eq!(total_instructions_v1(input), Ok(8027));
     assert_eq!(part1(input), Ok("8027".to_string()));
 }
+
+// ============================================
+// Partie 2 - Exemple officiel
+// ============================================
+
+#[test]
+fn part2_official_example() {
+    let input = include_str!("example_part2.txt");
+
+    assert_eq!(giant_barcode_v1(input), Ok(16));
+    assert_eq!(part2(input), Ok("16".to_string()));
+}
+
+#[test]
+fn part2_official_barcode_length() {
+    let input = include_str!("example_part2.txt");
+
+    assert_eq!(concatenate_barcodes(input).len(), 70);
+}
+
+#[test]
+fn part2_official_concatenation() {
+    let input = include_str!("example_part2.txt");
+
+    assert_eq!(
+        concatenate_barcodes(input),
+        "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r"
+    );
+}
+
+#[test]
+fn part2_official_instruction_sequence() {
+    let barcode = concatenate_barcodes(include_str!("example_part2.txt"));
+
+    let instructions = b"rrovbrgogryybvro";
+
+    for (position, color) in barcode.bytes().enumerate() {
+        assert!(color == b'?' || color == instructions[position % instructions.len()]);
+    }
+}
+
+// ============================================
+// Partie 2 - Concaténation
+// ============================================
+
+#[test]
+fn part2_concatenate_multiple_lines() {
+    assert_eq!(concatenate_barcodes("rgb\nrgb\nrgb"), "rgbrgbrgb");
+}
+
+#[test]
+fn part2_concatenate_blank_lines() {
+    assert_eq!(concatenate_barcodes("rgb\n\nrgb\n"), "rgbrgb");
+}
+
+#[test]
+fn part2_concatenate_windows_line_endings() {
+    assert_eq!(concatenate_barcodes("rgb\r\nrgb\r\n"), "rgbrgb");
+}
+
+#[test]
+fn part2_concatenate_surrounding_whitespace() {
+    assert_eq!(concatenate_barcodes("  rgb  \n rgb "), "rgbrgb");
+}
+
+#[test]
+fn part2_personal_barcode_length() {
+    let input = include_str!("input.txt");
+
+    assert_eq!(concatenate_barcodes(input).len(), 20000);
+}
+
+// ============================================
+// Partie 2 - Recherche de période
+// ============================================
+
+#[test]
+fn part2_single_color() {
+    assert_eq!(giant_barcode_v1("r"), Ok(1));
+}
+
+#[test]
+fn part2_all_unknown() {
+    assert_eq!(giant_barcode_v1("???\n????"), Ok(1));
+}
+
+#[test]
+fn part2_repeated_colors() {
+    assert_eq!(giant_barcode_v1("rrr\nrrr"), Ok(1));
+}
+
+#[test]
+fn part2_alternating_colors() {
+    assert_eq!(giant_barcode_v1("rb\nrb\nrb"), Ok(2));
+}
+
+#[test]
+fn part2_period_crosses_line_boundaries() {
+    assert_eq!(giant_barcode_v1("rg\nbrgb\nrg"), Ok(3));
+}
+
+#[test]
+fn part2_unknown_crosses_line_boundaries() {
+    assert_eq!(giant_barcode_v1("r?\nb"), Ok(3));
+}
+
+#[test]
+fn part2_truncated_period() {
+    assert_eq!(giant_barcode_v1("rgb\nrg"), Ok(3));
+}
+
+#[test]
+fn part2_all_different_colors() {
+    assert_eq!(giant_barcode_v1("roy\ngbv"), Ok(6));
+}
+
+#[test]
+fn part2_independent_of_line_breaks() {
+    let expected = giant_barcode_v1("rgbrgbrgb");
+
+    assert_eq!(giant_barcode_v1("rgb\nrgb\nrgb"), expected);
+    assert_eq!(giant_barcode_v1("r\ngbr\ngbrgb"), expected);
+    assert_eq!(giant_barcode_v1("rgbrgb\nrgb"), expected);
+}
+
+#[test]
+fn part2_large_repeated_barcode() {
+    let barcode = "roygbv".repeat(3000);
+
+    assert_eq!(giant_barcode_v1(&barcode), Ok(6));
+}
+
+#[test]
+fn part2_large_unknown_barcode() {
+    let barcode = "?".repeat(20000);
+
+    assert_eq!(giant_barcode_v1(&barcode), Ok(1));
+}
+
+#[test]
+fn part2_conflicting_distance() {
+    assert_eq!(giant_barcode_v1("r????\n???b"), Ok(3));
+}
+
+// ============================================
+// Partie 2 - Validation
+// ============================================
+
+#[test]
+fn part2_reject_empty_input() {
+    assert!(giant_barcode_v1("").is_err());
+}
+
+#[test]
+fn part2_reject_blank_input() {
+    assert!(giant_barcode_v1("\n\n").is_err());
+}
+
+#[test]
+fn part2_reject_invalid_character() {
+    assert!(giant_barcode_v1("rgb\nrx").is_err());
+}
+
+#[test]
+fn part2_reject_non_ascii_character() {
+    assert!(giant_barcode_v1("rgb\né").is_err());
+}
+
+#[test]
+fn part2_reject_internal_whitespace() {
+    assert!(giant_barcode_v1("rgb\nr b").is_err());
+}
+
+#[test]
+fn part2_reject_uppercase_character() {
+    assert!(giant_barcode_v1("rgb\nRGB").is_err());
+}
+
+#[test]
+fn personal_input_part2() {
+    let input = include_str!("input.txt");
+
+    assert_eq!(giant_barcode_v1(input), Ok(1696));
+    assert_eq!(part2(input), Ok("1696".to_string()));
+}
