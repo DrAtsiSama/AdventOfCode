@@ -48,7 +48,7 @@
 | 01 | [Dusty Shed](days/day01/README.md) | ⭐ | ⭐ | ✅ |
 | 02 | [Fulminating Farmland](days/day02/README.md) | ⭐ | ⭐ | ✅ |
 | 03 | [Foggy Forest](days/day03/README.md) | ⭐ | ⭐ | ✅ |
-| 04 | [Perilous Pier](days/day04/README.md) | ⭐ | ⭐ | 🔄 |
+| 04 | [Perilous Pier](days/day04/README.md) | ⭐ | ⭐ | ✅ |
 | 05 | À découvrir | ⬜ | ⬜ | ⬜ |
 | 06 | À découvrir | ⬜ | ⬜ | ⬜ |
 | 07 | À découvrir | ⬜ | ⬜ | ⬜ |
@@ -250,17 +250,17 @@ docker compose run --rm aoc cargo clippy --all-targets -- -D warnings
 | Avertissements Clippy | 0 |
 | Dépendances externes | 0 |
 
-### Bilan actuel — Jour 04 en cours
+### Bilan actuel — Jour 04 terminé
 
 | Indicateur | Résultat |
 |---|---|
 | Tests de l'infrastructure | 31/31 |
-| Tests fonctionnels des journées | 270/270 |
-| Total des tests fonctionnels | 301/301 |
-| Benchmarks facultatifs | 3 |
+| Tests fonctionnels des journées | 335/335 |
+| Total des tests fonctionnels | 366/366 |
+| Benchmarks facultatifs | 4 |
 | Avertissements Clippy | 0 |
 | Dépendances externes | 0 |
-| Journées terminées | 3/12 |
+| Journées terminées | 4/12 |
 | Étoiles obtenues | 8/24 |
 
 ## Performances
@@ -316,7 +316,7 @@ La méthodologie exacte est documentée pour chaque journée.
 | 01 | 31,940 µs | 31,591 µs | O(n)* | O(n)* |
 | 02 | 778 ns | 2,061 µs | O(n) | O(n) |
 | 03 | 46,716 µs | 1,565342 ms | O(n³)* | O(n⁴)* |
-| 04 | — | — | — | — |
+| 04 | 227,862 µs | 187,606 µs | O(N × L²)* | O(n + B × n log n)* |
 | 05 | — | — | — | — |
 | 06 | — | — | — | — |
 | 07 | — | — | — | — |
@@ -334,6 +334,13 @@ moyenne est O(n + k).
 entièrement remplie. Les bornes tenant compte du nombre
 d'arbres sont détaillées dans le README de la journée.
 Les versions retenues sont V5 pour P1 et V4 pour P2.
+
+* Jour 04 : V5 retenue pour les deux parties.
+  N représente le nombre de codes-barres, L leur longueur maximale,
+  n la longueur concaténée et B = ceil(n / 64).
+  La complexité P1 indiquée concerne les codes-barres de longueur <= 64.
+  Les temps correspondent aux médianes des six médianes de campagne,
+  obtenues lors de deux séries comparatives totalisant 60000 mesures.
 
 ## Objectifs de performance
 
