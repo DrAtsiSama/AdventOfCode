@@ -39,9 +39,9 @@
 
 ### Calendrier 2026
 
-**Étoiles obtenues : 8 / 24**
+**Étoiles obtenues : 10 / 24**
 
-`███████░░░░░░░░░░░░░` **33,33 %**
+`████████░░░░░░░░░░░░` **41,67 %**
 
 | Jour | Exercice | Partie 1 | Partie 2 | Documentation |
 |---|---|---|---|---|
@@ -49,7 +49,7 @@
 | 02 | [Fulminating Farmland](days/day02/README.md) | ⭐ | ⭐ | ✅ |
 | 03 | [Foggy Forest](days/day03/README.md) | ⭐ | ⭐ | ✅ |
 | 04 | [Perilous Pier](days/day04/README.md) | ⭐ | ⭐ | ✅ |
-| 05 | À découvrir | ⬜ | ⬜ | ⬜ |
+| 05 | [Rhythmic Factory](days/day05/README.md) | ⭐ | ⭐ | ✅ |
 | 06 | À découvrir | ⬜ | ⬜ | ⬜ |
 | 07 | À découvrir | ⬜ | ⬜ | ⬜ |
 | 08 | À découvrir | ⬜ | ⬜ | ⬜ |
@@ -250,18 +250,18 @@ docker compose run --rm aoc cargo clippy --all-targets -- -D warnings
 | Avertissements Clippy | 0 |
 | Dépendances externes | 0 |
 
-### Bilan actuel — Jour 04 terminé
+### Bilan actuel — Jour 05 terminé
 
 | Indicateur | Résultat |
 |---|---|
 | Tests de l'infrastructure | 31/31 |
-| Tests fonctionnels des journées | 335/335 |
-| Total des tests fonctionnels | 366/366 |
-| Benchmarks facultatifs | 4 |
+| Tests fonctionnels des journées | 483/483 |
+| Total des tests fonctionnels | 514/514 |
+| Benchmarks facultatifs | 5 |
 | Avertissements Clippy | 0 |
 | Dépendances externes | 0 |
-| Journées terminées | 4/12 |
-| Étoiles obtenues | 8/24 |
+| Journées terminées | 5/12 |
+| Étoiles obtenues | 10/24 |
 
 ## Performances
 
@@ -317,7 +317,7 @@ La méthodologie exacte est documentée pour chaque journée.
 | 02 | 778 ns | 2,061 µs | O(n) | O(n) |
 | 03 | 46,716 µs | 1,565342 ms | O(n³)* | O(n⁴)* |
 | 04 | 227,862 µs | 187,606 µs | O(N × L²)* | O(n + B × n log n)* |
-| 05 | — | — | — | — |
+| 05 | 3,312 µs | 440,744 µs | O(K × (C + log K))* | O(ceil(M/64) + U × B × C)* |
 | 06 | — | — | — | — |
 | 07 | — | — | — | — |
 | 08 | — | — | — | — |
@@ -341,6 +341,14 @@ Les versions retenues sont V5 pour P1 et V4 pour P2.
   La complexité P1 indiquée concerne les codes-barres de longueur <= 64.
   Les temps correspondent aux médianes des six médianes de campagne,
   obtenues lors de deux séries comparatives totalisant 60000 mesures.
+
+* Jour 05 : V5 retenue pour les deux parties.
+  K représente le nombre de transformations réalisées en P1,
+  C le coût d'une transformation, B le nombre de boutons,
+  U le nombre d'états accessibles et M = 10000.
+  Les temps correspondent aux médianes des six médianes de campagne,
+  obtenues lors de deux séries comparatives totalisant 60000 mesures.
+  La mémoire des marqueurs de visite P2 est réduite de 87,44 %.
 
 ## Objectifs de performance
 
@@ -393,4 +401,3 @@ AOC2026 Day 01 - Optimisation et documentation
 - [The Rust Programming Language](https://doc.rust-lang.org/book/)
 - [Rust Standard Library](https://doc.rust-lang.org/std/)
 - [Rust by Example](https://doc.rust-lang.org/rust-by-example/)
-
