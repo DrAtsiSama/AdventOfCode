@@ -39,9 +39,9 @@
 
 ### Calendrier 2026
 
-**Étoiles obtenues : 10 / 24**
+**Étoiles obtenues : 12 / 24**
 
-`████████░░░░░░░░░░░░` **41,67 %**
+`██████████░░░░░░░░░░` **50 %**
 
 | Jour | Exercice | Partie 1 | Partie 2 | Documentation |
 |---|---|---|---|---|
@@ -50,7 +50,7 @@
 | 03 | [Foggy Forest](days/day03/README.md) | ⭐ | ⭐ | ✅ |
 | 04 | [Perilous Pier](days/day04/README.md) | ⭐ | ⭐ | ✅ |
 | 05 | [Rhythmic Factory](days/day05/README.md) | ⭐ | ⭐ | ✅ |
-| 06 | À découvrir | ⬜ | ⬜ | ⬜ |
+| 06 | [Obscured Airfield](days/day06/README.md) | ⭐ | ⭐ | ✅ |
 | 07 | À découvrir | ⬜ | ⬜ | ⬜ |
 | 08 | À découvrir | ⬜ | ⬜ | ⬜ |
 | 09 | À découvrir | ⬜ | ⬜ | ⬜ |
@@ -250,18 +250,18 @@ docker compose run --rm aoc cargo clippy --all-targets -- -D warnings
 | Avertissements Clippy | 0 |
 | Dépendances externes | 0 |
 
-### Bilan actuel — Jour 05 terminé
+### Bilan actuel — Jour 06 terminé
 
 | Indicateur | Résultat |
 |---|---|
 | Tests de l'infrastructure | 31/31 |
-| Tests fonctionnels des journées | 483/483 |
-| Total des tests fonctionnels | 514/514 |
-| Benchmarks facultatifs | 5 |
+| Tests fonctionnels des journées | 648/648 |
+| Total des tests fonctionnels | 679/679 |
+| Benchmarks facultatifs | 6 |
 | Avertissements Clippy | 0 |
 | Dépendances externes | 0 |
-| Journées terminées | 5/12 |
-| Étoiles obtenues | 10/24 |
+| Journées terminées | 6/12 |
+| Étoiles obtenues | 12/24 |
 
 ## Performances
 
@@ -318,7 +318,7 @@ La méthodologie exacte est documentée pour chaque journée.
 | 03 | 46,716 µs | 1,565342 ms | O(n³)* | O(n⁴)* |
 | 04 | 227,862 µs | 187,606 µs | O(N × L²)* | O(n + B × n log n)* |
 | 05 | 3,312 µs | 440,744 µs | O(K × (C + log K))* | O(ceil(M/64) + U × B × C)* |
-| 06 | — | — | — | — |
+| 06 | 92,448 µs | 105,202 µs | O(S + V + E + R)* | O(S + V + E + R)* |
 | 07 | — | — | — | — |
 | 08 | — | — | — | — |
 | 09 | — | — | — | — |
@@ -349,6 +349,15 @@ Les versions retenues sont V5 pour P1 et V4 pour P2.
   Les temps correspondent aux médianes des six médianes de campagne,
   obtenues lors de deux séries comparatives totalisant 60000 mesures.
   La mémoire des marqueurs de visite P2 est réduite de 87,44 %.
+
+* Jour 06 : V5 retenue pour les deux parties.
+  S représente la taille du texte, V le nombre de sommets,
+  E le nombre de connexions et R la taille du tableau
+  d'indexation directe, plafonnée à 65 536 entrées.
+  Les complexités indiquées utilisent le coût moyen du hachage.
+  Les temps correspondent aux médianes des six médianes de campagne,
+  obtenues lors de deux séries comparatives totalisant 60000 mesures.
+  Le gain global indicatif par rapport à V1 est de 92,90 %.
 
 ## Objectifs de performance
 
