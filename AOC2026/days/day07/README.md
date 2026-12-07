@@ -526,3 +526,169 @@ docker compose run --rm aoc cargo fmt --check
 # Analyse statique
 docker compose run --rm aoc cargo clippy --all-targets -- -D warnings
 ```
+
+---
+
+## Optimisation finale — V1 à V5
+
+Les cinq versions sont conservées afin de documenter
+les différentes approches et de reproduire les benchmarks.
+
+### Historique des versions
+
+| Version | Partie 1 | Partie 2 |
+|---|---|---|
+| V1 | DFS avec mémoïsation | Gauss rationnel |
+| V2 | Chaînes empruntées | Propagation des valeurs connues |
+| V3 | Indexation numérique | Système rationnel indexé |
+| V4 | Encodage base 27 et cache compact | Élimination entière creuse |
+| V5 | Hachage spécialisé et préallocation | Buffers réutilisables |
+
+### Protocole expérimental
+
+| Paramètre | Valeur |
+|---|---:|
+| Versions | 5 |
+| Parties | 2 |
+| Séries | 2 |
+| Campagnes par série | 3 |
+| Échauffements par version, partie et campagne | 100 |
+| Mesures par version, partie et campagne | 1 000 |
+| Échauffements totaux | 6 000 |
+| Mesures totales | 60 000 |
+| Compilation | Release |
+| Threads de test | 1 |
+| Lecture du fichier chronométrée | Non |
+| Parsing chronométré | Oui |
+| Conversion finale en chaîne chronométrée | Non |
+| Rotation des versions et des parties | Oui |
+| Vérification des résultats hors mesure | Oui |
+
+Les références finales correspondent à la médiane
+des six médianes de campagne.
+
+### Partie 1 — Résultats des campagnes
+
+Durées exprimées en microsecondes.
+
+| Version | C1 | C2 | C3 | C4 | C5 | C6 | Référence |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| V1 | 313,853 | 333,615 | 333,527 | 316,476 | 317,279 | 317,758 | 317,5185 |
+| V2 | 203,059 | 209,234 | 210,304 | 201,554 | 201,168 | 202,608 | 202,8335 |
+| V3 | 250,144 | 258,089 | 258,163 | 241,990 | 246,164 | 248,506 | 249,3250 |
+| V4 | 220,850 | 226,171 | 227,165 | 211,787 | 216,227 | 219,225 | 220,0375 |
+| V5 | 151,125 | 153,588 | 153,619 | 143,304 | 146,329 | 149,648 | 150,3865 |
+
+### Partie 2 — Résultats des campagnes
+
+Durées exprimées en microsecondes.
+
+| Version | C1 | C2 | C3 | C4 | C5 | C6 | Référence |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| V1 | 1384,832 | 1385,648 | 1395,119 | 1328,118 | 1321,001 | 1326,474 | 1356,4750 |
+| V2 | 1413,541 | 1418,830 | 1428,082 | 1305,618 | 1360,179 | 1364,096 | 1388,8185 |
+| V3 | 1123,658 | 1112,664 | 1129,753 | 1058,919 | 1069,853 | 1078,771 | 1095,7175 |
+| V4 | 422,468 | 423,724 | 470,847 | 402,246 | 403,327 | 411,983 | 417,2255 |
+| V5 | 375,692 | 373,385 | 386,308 | 418,305 | 359,229 | 362,252 | 374,5385 |
+
+### Comparaison consolidée
+
+| Version | Partie 1 (µs) | Partie 2 (µs) | Total (µs) | Gain global |
+|---|---:|---:|---:|---:|
+| V1 | 317,5185 | 1356,4750 | 1673,9935 | 0,00 % |
+| V2 | 202,8335 | 1388,8185 | 1591,6520 | 4,92 % |
+| V3 | 249,3250 | 1095,7175 | 1345,0425 | 19,65 % |
+| V4 | 220,0375 | 417,2255 | 637,2630 | 61,93 % |
+| V5 | 150,3865 | 374,5385 | 524,9250 | 68,64 % |
+
+### Régularité des performances
+
+| Version | Victoires P1 | Victoires P2 | Total |
+|---|---:|---:|---:|
+| V1 | 0/6 | 0/6 | 0/12 |
+| V2 | 0/6 | 0/6 | 0/12 |
+| V3 | 0/6 | 0/6 | 0/12 |
+| V4 | 0/6 | 1/6 | 1/12 |
+| V5 | 6/6 | 5/6 | 11/12 |
+
+### Solveurs définitifs
+
+| Indicateur | Partie 1 | Partie 2 | Global |
+|---|---:|---:|---:|
+| Version retenue | V5 | V5 | V5 |
+| Temps V1 (µs) | 317,5185 | 1356,4750 | 1673,9935 |
+| Temps V5 (µs) | 150,3865 | 374,5385 | 524,9250 |
+| Gain | 52,64 % | 72,39 % | 68,64 % |
+| Accélération | ×2,11 | ×3,62 | ×3,19 |
+
+### Complexités finales
+
+- S : taille du fichier.
+- N : nombre de positions distinctes.
+- M : nombre d'instructions.
+- E : nombre de dépendances.
+- K : nombre d'éliminations de pivots.
+- W : largeur maximale des équations intermédiaires.
+
+| Partie | Temps | Mémoire |
+|---|---|---|
+| P1 | O(S + N + E) sous hypothèses | O(N + M) |
+| P2 | O(S + M + K × W) | O(M × N + N) au pire |
+
+Pour la partie 1, la borne suppose un hachage de coût moyen
+constant et l'absence de réexplorations répétées après échec.
+
+Pour la partie 2, la borne dense pessimiste est
+O(S + M × N²) en nombre d'opérations arithmétiques.
+Les PGCD et les éventuels replis peuvent ajouter un coût.
+
+### Organisation des modules
+
+```text
+day07/
+├── README.md
+├── prompt.md
+├── input.txt
+├── example.txt
+├── example_part2.txt
+├── solution.rs
+├── linear.rs
+├── indexed.rs
+├── compact.rs
+├── integer.rs
+├── fast.rs
+└── tests.rs
+```
+
+### Validation finale
+
+| Indicateur | Résultat |
+|---|---:|
+| Tests fonctionnels J07 | 200/200 |
+| Tests fonctionnels des journées | 848/848 |
+| Tests infrastructure | 31/31 |
+| Tests fonctionnels globaux | 879/879 |
+| Benchmarks facultatifs globaux | 7 |
+| Dépendances externes | 0 |
+| Clippy | OK |
+
+### Reproduire le benchmark
+
+```bash
+docker compose run --rm aoc cargo test \
+    --release benchmark_day07_versions \
+    -- --ignored --nocapture --test-threads=1
+```
+
+### Conclusion
+
+La V5 est retenue pour les deux parties.
+Elle remporte onze des douze comparaisons par campagne.
+
+Le principal gain de la partie 2 provient du remplacement
+de l'arithmétique rationnelle par une élimination entière.
+La spécialisation du hachage, la préallocation et la
+réutilisation des buffers complètent cette optimisation.
+
+Les cinq versions restent disponibles pour les tests
+et les comparaisons de performances.

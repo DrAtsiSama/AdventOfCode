@@ -744,3 +744,1252 @@ fn p2_algebraic_compare_part1_personal() {
         solve_part1_v1(PERSONAL).unwrap()
     );
 }
+
+// ============================================
+// V2 - Parsing emprunte
+// ============================================
+
+#[test]
+fn v2_parse_absolute() {
+    assert_eq!(
+        parse_instruction_v2("A is at 10,20").unwrap(),
+        ("A", BorrowedInstruction::Absolute((10, 20)))
+    );
+}
+
+#[test]
+fn v2_parse_relative() {
+    assert_eq!(
+        parse_instruction_v2("B is -2,+4 from A").unwrap(),
+        (
+            "B",
+            BorrowedInstruction::Relative {
+                offset: (-2, 4),
+                reference: "A",
+            }
+        )
+    );
+}
+
+#[test]
+fn v2_parse_between() {
+    assert_eq!(
+        parse_instruction_v2("C is between A and B").unwrap(),
+        (
+            "C",
+            BorrowedInstruction::Between {
+                first: "A",
+                second: "B",
+            }
+        )
+    );
+}
+
+#[test]
+fn v2_parse_multiple_definitions() {
+    let instructions = parse_input_v2("A is at 10,20\nA is +0,+0 from B").unwrap();
+
+    assert_eq!(instructions.len(), 1);
+    assert_eq!(instructions["A"].len(), 2);
+}
+
+// ============================================
+// V2 - Resolution P1
+// ============================================
+
+#[test]
+fn v2_p1_example() {
+    assert_eq!(solve_part1_v2(EXAMPLE).unwrap(), (10185, 13797));
+}
+
+#[test]
+fn v2_p1_missing_reference() {
+    assert!(solve_part1_v2("SHOVEL is +1,+2 from UNKNOWN").is_err());
+}
+
+#[test]
+fn v2_p1_cycle() {
+    let input = "\
+SHOVEL is +0,+0 from A
+A is +0,+0 from SHOVEL";
+
+    assert!(solve_part1_v2(input).is_err());
+}
+
+#[test]
+fn v2_p1_alternative() {
+    let input = "\
+SHOVEL is +1,+2 from UNKNOWN
+SHOVEL is at 10,20";
+
+    assert_eq!(solve_part1_v2(input).unwrap(), (10, 20));
+}
+
+#[test]
+fn v2_p1_ignore_unrelated() {
+    let input = "\
+SHOVEL is at 10,20
+A is +1,+2 from UNKNOWN";
+
+    assert_eq!(solve_part1_v2(input).unwrap(), (10, 20));
+}
+
+#[test]
+fn v2_p1_compare_examples() {
+    assert_eq!(
+        solve_part1_v2(EXAMPLE).unwrap(),
+        solve_part1_v1(EXAMPLE).unwrap()
+    );
+}
+
+// ============================================
+// V2 - Propagation et resolution P2
+// ============================================
+
+#[test]
+fn v2_p2_absolute() {
+    assert_eq!(solve_part2_v2("X is at 10,20").unwrap(), (10, 20));
+}
+
+#[test]
+fn v2_p2_forward_propagation() {
+    let input = "\
+A is at 10,20
+B is +2,+4 from A
+X is +3,-1 from B";
+
+    assert_eq!(solve_part2_v2(input).unwrap(), (15, 23));
+}
+
+#[test]
+fn v2_p2_reverse_propagation() {
+    let input = "\
+A is at 10,20
+A is +2,+4 from X";
+
+    assert_eq!(solve_part2_v2(input).unwrap(), (8, 16));
+}
+
+#[test]
+fn v2_p2_reverse_midpoint() {
+    let input = "\
+A is at 10,20
+B is at 6,12
+B is between A and X";
+
+    assert_eq!(solve_part2_v2(input).unwrap(), (2, 4));
+}
+
+#[test]
+fn v2_p2_gaussian_fallback() {
+    assert_eq!(solve_part2_v2(EXAMPLE_PART2).unwrap(), (6, 12));
+}
+
+#[test]
+fn v2_p2_fractional_intermediate() {
+    let input = "\
+A is at 0,0
+B is at 1,1
+C is between A and B
+C is between A and X";
+
+    assert_eq!(solve_part2_v2(input).unwrap(), (1, 1));
+}
+
+#[test]
+fn v2_p2_contradiction() {
+    let input = "\
+X is at 10,20
+X is at 11,20";
+
+    assert!(solve_part2_v2(input).is_err());
+}
+
+#[test]
+fn v2_p2_unrelated_contradiction() {
+    let input = "\
+X is at 10,20
+A is +1,+0 from B
+B is +1,+0 from A";
+
+    assert!(solve_part2_v2(input).is_err());
+}
+
+// ============================================
+// V2 - Comparaisons personnelles
+// ============================================
+
+#[test]
+fn v2_p1_compare_personal() {
+    assert_eq!(
+        solve_part1_v2(PERSONAL).unwrap(),
+        solve_part1_v1(PERSONAL).unwrap()
+    );
+}
+
+#[test]
+fn v2_p2_compare_personal() {
+    assert_eq!(
+        solve_part2_v2(PERSONAL).unwrap(),
+        solve_part2_v1(PERSONAL).unwrap()
+    );
+}
+
+// ============================================
+// V3 - Indexation et parsing
+// ============================================
+
+use super::indexed::IndexedInstruction;
+
+#[test]
+fn v3_index_absolute() {
+    let input = indexed::parse("A is at 10,20").unwrap();
+
+    let a = input.index_of("A").unwrap();
+
+    assert_eq!(
+        input.definitions[a],
+        vec![IndexedInstruction::Absolute((10, 20))]
+    );
+}
+
+#[test]
+fn v3_index_relative() {
+    let input = indexed::parse("B is +2,+4 from A").unwrap();
+
+    let a = input.index_of("A").unwrap();
+    let b = input.index_of("B").unwrap();
+
+    assert_eq!(
+        input.definitions[b],
+        vec![IndexedInstruction::Relative {
+            offset: (2, 4),
+            reference: a,
+        }]
+    );
+}
+
+#[test]
+fn v3_index_between() {
+    let input = indexed::parse("C is between A and B").unwrap();
+
+    let a = input.index_of("A").unwrap();
+    let b = input.index_of("B").unwrap();
+    let c = input.index_of("C").unwrap();
+
+    assert_eq!(
+        input.definitions[c],
+        vec![IndexedInstruction::Between {
+            first: a,
+            second: b,
+        }]
+    );
+}
+
+#[test]
+fn v3_index_unique_names() {
+    let input = indexed::parse("A is at 10,20\nB is +0,+0 from A").unwrap();
+
+    assert_eq!(input.len(), 2);
+
+    assert_ne!(input.index_of("A").unwrap(), input.index_of("B").unwrap());
+}
+
+#[test]
+fn v3_index_multiple_definitions() {
+    let input = indexed::parse("A is at 10,20\nA is at 30,40").unwrap();
+
+    let a = input.index_of("A").unwrap();
+
+    assert_eq!(input.len(), 1);
+    assert_eq!(input.definitions[a].len(), 2);
+}
+
+#[test]
+fn v3_index_reference_only() {
+    let input = indexed::parse("A is +0,+0 from B").unwrap();
+
+    let b = input.index_of("B").unwrap();
+
+    assert!(input.definitions[b].is_empty());
+}
+
+#[test]
+fn v3_index_missing_name() {
+    let input = indexed::parse("A is at 10,20").unwrap();
+
+    assert!(input.index_of("B").is_err());
+}
+
+#[test]
+fn v3_index_empty_input() {
+    assert!(indexed::parse("\n\n").is_err());
+}
+
+#[test]
+fn v3_index_invalid_input() {
+    assert!(indexed::parse("invalid").is_err());
+}
+
+#[test]
+fn v3_index_personal_structure() {
+    let input = indexed::parse(PERSONAL).unwrap();
+
+    let count: usize = input.definitions.iter().map(Vec::len).sum();
+
+    assert_eq!(input.len(), 941);
+    assert_eq!(count, 834);
+
+    let x = input.index_of("X").unwrap();
+
+    assert!(input.definitions[x].is_empty());
+}
+
+// ============================================
+// V3 - Resolution P1
+// ============================================
+
+#[test]
+fn v3_p1_example() {
+    assert_eq!(solve_part1_v3(EXAMPLE).unwrap(), (10185, 13797));
+}
+
+#[test]
+fn v3_p1_absolute() {
+    assert_eq!(solve_part1_v3("SHOVEL is at 10,20").unwrap(), (10, 20));
+}
+
+#[test]
+fn v3_p1_relative() {
+    let input = "\
+SHOVEL is +2,+4 from A
+A is at 10,20";
+
+    assert_eq!(solve_part1_v3(input).unwrap(), (12, 24));
+}
+
+#[test]
+fn v3_p1_between() {
+    let input = "\
+A is at 10,20
+B is at 20,40
+SHOVEL is between A and B";
+
+    assert_eq!(solve_part1_v3(input).unwrap(), (15, 30));
+}
+
+#[test]
+fn v3_p1_cycle() {
+    let input = "\
+SHOVEL is +0,+0 from A
+A is +0,+0 from SHOVEL";
+
+    assert!(solve_part1_v3(input).is_err());
+}
+
+#[test]
+fn v3_p1_missing_reference() {
+    assert!(solve_part1_v3("SHOVEL is +1,+2 from A").is_err());
+}
+
+#[test]
+fn v3_p1_alternative() {
+    let input = "\
+SHOVEL is +0,+0 from A
+SHOVEL is at 10,20";
+
+    assert_eq!(solve_part1_v3(input).unwrap(), (10, 20));
+}
+
+#[test]
+fn v3_p1_non_integer_midpoint() {
+    let input = "\
+A is at 0,0
+B is at 1,1
+SHOVEL is between A and B";
+
+    assert!(solve_part1_v3(input).is_err());
+}
+
+// ============================================
+// V3 - Resolution P2
+// ============================================
+
+#[test]
+fn v3_p2_absolute() {
+    assert_eq!(solve_part2_v3("X is at 10,20").unwrap(), (10, 20));
+}
+
+#[test]
+fn v3_p2_target_first() {
+    let input = "\
+X is +2,+4 from A
+A is at 10,20";
+
+    assert_eq!(solve_part2_v3(input).unwrap(), (12, 24));
+}
+
+#[test]
+fn v3_p2_target_last() {
+    let input = "\
+A is at 10,20
+A is +2,+4 from X";
+
+    assert_eq!(solve_part2_v3(input).unwrap(), (8, 16));
+}
+
+#[test]
+fn v3_p2_target_middle() {
+    let input = "\
+A is at 10,20
+X is +2,+4 from A
+B is +1,+1 from X";
+
+    assert_eq!(solve_part2_v3(input).unwrap(), (12, 24));
+}
+
+#[test]
+fn v3_p2_coupled_equations() {
+    assert_eq!(solve_part2_v3(EXAMPLE_PART2).unwrap(), (6, 12));
+}
+
+#[test]
+fn v3_p2_fractional_intermediate() {
+    let input = "\
+A is at 0,0
+B is at 1,1
+C is between A and B
+C is between A and X";
+
+    assert_eq!(solve_part2_v3(input).unwrap(), (1, 1));
+}
+
+#[test]
+fn v3_p2_undetermined() {
+    assert!(solve_part2_v3("A is +1,+2 from X").is_err());
+}
+
+#[test]
+fn v3_p2_contradiction() {
+    let input = "\
+X is at 10,20
+X is at 11,20";
+
+    assert!(solve_part2_v3(input).is_err());
+}
+
+#[test]
+fn v3_p2_free_variables() {
+    let input = "\
+X is at 10,20
+A is +1,+2 from B";
+
+    assert_eq!(solve_part2_v3(input).unwrap(), (10, 20));
+}
+
+#[test]
+fn v3_p2_repeated_variables() {
+    let input = "\
+A is at 10,20
+A is between X and X";
+
+    assert_eq!(solve_part2_v3(input).unwrap(), (10, 20));
+}
+
+// ============================================
+// V3 - Comparaisons personnelles
+// ============================================
+
+#[test]
+fn v3_p1_compare_all_versions() {
+    let expected = solve_part1_v1(PERSONAL).unwrap();
+
+    assert_eq!(solve_part1_v2(PERSONAL).unwrap(), expected);
+
+    assert_eq!(solve_part1_v3(PERSONAL).unwrap(), expected);
+}
+
+#[test]
+fn v3_p2_compare_all_versions() {
+    let expected = solve_part2_v1(PERSONAL).unwrap();
+
+    assert_eq!(solve_part2_v2(PERSONAL).unwrap(), expected);
+
+    assert_eq!(solve_part2_v3(PERSONAL).unwrap(), expected);
+}
+
+// ============================================
+// V4 - Encodage numerique
+// ============================================
+
+#[test]
+fn v4_encode_single_letter() {
+    assert_eq!(compact::encode_name("A"), Some(1));
+    assert_eq!(compact::encode_name("Z"), Some(26));
+}
+
+#[test]
+fn v4_encode_multiple_letters() {
+    assert_eq!(compact::encode_name("AA"), Some(28));
+    assert_eq!(compact::encode_name("AB"), Some(29));
+}
+
+#[test]
+fn v4_encode_unique_names() {
+    let mut values = HashSet::new();
+
+    for a in b'A'..=b'Z' {
+        for b in b'A'..=b'Z' {
+            let name = String::from_utf8(vec![a, b]).unwrap();
+
+            assert!(values.insert(compact::encode_name(&name).unwrap()));
+        }
+    }
+
+    assert_eq!(values.len(), 676);
+}
+
+#[test]
+fn v4_encode_invalid_names() {
+    for name in ["", "abc", "A1", "A B", "A-"] {
+        assert_eq!(compact::encode_name(name), None);
+    }
+}
+
+#[test]
+fn v4_encode_overflow() {
+    assert_eq!(compact::encode_name(&"Z".repeat(100)), None);
+}
+
+#[test]
+fn v4_compact_personal_structure() {
+    let input = compact::parse(PERSONAL).unwrap().unwrap();
+
+    assert_eq!(input.len(), 941);
+
+    assert_eq!(input.definitions.iter().map(Vec::len).sum::<usize>(), 834);
+}
+
+// ============================================
+// V4 - Equations entieres
+// ============================================
+
+use super::integer::IntegerEquation;
+
+#[test]
+fn v4_integer_normalization() {
+    let equation = IntegerEquation::new(vec![(0, 6)], (30, 60)).unwrap();
+
+    assert_eq!(equation.leading(), Some((0, 1)));
+    assert_eq!(equation.point().unwrap(), (5, 10));
+}
+
+#[test]
+fn v4_integer_duplicate_coefficients() {
+    let equation = IntegerEquation::new(vec![(0, 1), (0, 1)], (20, 40)).unwrap();
+
+    assert_eq!(equation.point().unwrap(), (10, 20));
+}
+
+#[test]
+fn v4_integer_cancel_coefficients() {
+    let equation = IntegerEquation::new(vec![(0, 1), (0, -1)], (0, 0)).unwrap();
+
+    assert_eq!(equation.leading(), None);
+}
+
+#[test]
+fn v4_integer_elimination() {
+    let pivot = IntegerEquation::new(vec![(0, 2), (1, 3)], (12, 24)).unwrap();
+
+    let mut equation = IntegerEquation::new(vec![(0, 3), (1, 2)], (13, 26)).unwrap();
+
+    equation.eliminate(&pivot).unwrap();
+
+    assert_eq!(equation.point().unwrap(), (2, 4));
+}
+
+#[test]
+fn v4_integer_negative_coefficient() {
+    let equation = IntegerEquation::new(vec![(0, -2)], (-10, 20)).unwrap();
+
+    assert_eq!(equation.point().unwrap(), (5, -10));
+}
+
+#[test]
+fn v4_integer_fractional_result() {
+    let equation = IntegerEquation::new(vec![(0, 2)], (1, 3)).unwrap();
+
+    assert!(equation.point().is_err());
+}
+
+// ============================================
+// V4 - Partie 1
+// ============================================
+
+#[test]
+fn v4_p1_example() {
+    assert_eq!(solve_part1_v4(EXAMPLE).unwrap(), (10185, 13797));
+}
+
+#[test]
+fn v4_p1_absolute() {
+    assert_eq!(solve_part1_v4("SHOVEL is at 10,20").unwrap(), (10, 20));
+}
+
+#[test]
+fn v4_p1_relative() {
+    let input = "\
+SHOVEL is +2,+4 from A
+A is at 10,20";
+
+    assert_eq!(solve_part1_v4(input).unwrap(), (12, 24));
+}
+
+#[test]
+fn v4_p1_cycle() {
+    let input = "\
+SHOVEL is +0,+0 from A
+A is +0,+0 from SHOVEL";
+
+    assert!(solve_part1_v4(input).is_err());
+}
+
+#[test]
+fn v4_p1_alternative() {
+    let input = "\
+SHOVEL is +0,+0 from A
+SHOVEL is at 10,20";
+
+    assert_eq!(solve_part1_v4(input).unwrap(), (10, 20));
+}
+
+#[test]
+fn v4_p1_fractional_midpoint() {
+    let input = "\
+A is at 0,0
+B is at 1,1
+SHOVEL is between A and B";
+
+    assert!(solve_part1_v4(input).is_err());
+}
+
+#[test]
+fn v4_p1_long_name_fallback() {
+    let name = "Z".repeat(100);
+
+    let input = format!("{name} is at 10,20\nSHOVEL is +2,+4 from {name}");
+
+    assert_eq!(solve_part1_v4(&input).unwrap(), (12, 24));
+}
+
+// ============================================
+// V4 - Partie 2
+// ============================================
+
+#[test]
+fn v4_p2_example() {
+    assert_eq!(solve_part2_v4(EXAMPLE_PART2).unwrap(), (6, 12));
+}
+
+#[test]
+fn v4_p2_absolute() {
+    assert_eq!(solve_part2_v4("X is at 10,20").unwrap(), (10, 20));
+}
+
+#[test]
+fn v4_p2_reverse_relative() {
+    let input = "\
+A is at 10,20
+A is +2,+4 from X";
+
+    assert_eq!(solve_part2_v4(input).unwrap(), (8, 16));
+}
+
+#[test]
+fn v4_p2_reverse_midpoint() {
+    let input = "\
+A is at 10,20
+B is at 6,12
+B is between A and X";
+
+    assert_eq!(solve_part2_v4(input).unwrap(), (2, 4));
+}
+
+#[test]
+fn v4_p2_fractional_intermediate() {
+    let input = "\
+A is at 0,0
+B is at 1,1
+C is between A and B
+C is between A and X";
+
+    assert_eq!(solve_part2_v4(input).unwrap(), (1, 1));
+}
+
+#[test]
+fn v4_p2_undetermined() {
+    assert!(solve_part2_v4("A is +1,+2 from X").is_err());
+}
+
+#[test]
+fn v4_p2_unrelated_contradiction() {
+    let input = "\
+X is at 10,20
+A is +1,+0 from B
+B is +1,+0 from A";
+
+    assert!(solve_part2_v4(input).is_err());
+}
+
+#[test]
+fn v4_p2_long_name_fallback() {
+    let name = "Z".repeat(100);
+
+    let input = format!("{name} is at 10,20\n{name} is +2,+4 from X");
+
+    assert_eq!(solve_part2_v4(&input).unwrap(), (8, 16));
+}
+
+#[test]
+fn v4_p2_integer_personal_without_fallback() {
+    let input = compact::parse(PERSONAL).unwrap().unwrap();
+    let target = input.index_of("X").unwrap();
+
+    assert_eq!(
+        integer::solve(&input.definitions, target).unwrap(),
+        (15797, 15050)
+    );
+}
+
+// ============================================
+// V4 - Comparaison des versions
+// ============================================
+
+#[test]
+fn v4_p1_compare_all_versions() {
+    let expected = solve_part1_v1(PERSONAL).unwrap();
+
+    assert_eq!(solve_part1_v2(PERSONAL).unwrap(), expected);
+    assert_eq!(solve_part1_v3(PERSONAL).unwrap(), expected);
+    assert_eq!(solve_part1_v4(PERSONAL).unwrap(), expected);
+}
+
+#[test]
+fn v4_p2_compare_all_versions() {
+    let expected = solve_part2_v1(PERSONAL).unwrap();
+
+    assert_eq!(solve_part2_v2(PERSONAL).unwrap(), expected);
+    assert_eq!(solve_part2_v3(PERSONAL).unwrap(), expected);
+    assert_eq!(solve_part2_v4(PERSONAL).unwrap(), expected);
+}
+
+// ============================================
+// V5 - Hachage specialise
+// ============================================
+
+fn v5_hash(value: u64) -> u64 {
+    use std::hash::Hasher;
+
+    let mut hasher = fast::FastHasher::default();
+
+    hasher.write_u64(value);
+
+    hasher.finish()
+}
+
+#[test]
+fn v5_hash_deterministic() {
+    assert_eq!(v5_hash(12345), v5_hash(12345));
+}
+
+#[test]
+fn v5_hash_distinct_values() {
+    assert_ne!(v5_hash(12345), v5_hash(12346));
+}
+
+#[test]
+fn v5_hash_extreme_values() {
+    assert_ne!(v5_hash(0), v5_hash(u64::MAX));
+}
+
+#[test]
+fn v5_hash_distribution() {
+    let mut hashes = std::collections::HashSet::new();
+
+    for value in 0..10000 {
+        assert!(hashes.insert(v5_hash(value)));
+    }
+}
+
+// ============================================
+// V5 - Parsing
+// ============================================
+
+#[test]
+fn v5_parse_empty() {
+    assert!(fast::parse("").is_err());
+}
+
+#[test]
+fn v5_parse_invalid() {
+    assert!(fast::parse("invalid").is_err());
+}
+
+#[test]
+fn v5_parse_duplicate() {
+    let input = fast::parse("A is at 10,20\nA is at 10,20")
+        .unwrap()
+        .unwrap();
+
+    let index = input.index_of("A").unwrap();
+
+    assert_eq!(input.definitions[index].len(), 2);
+}
+
+#[test]
+fn v5_parse_reference_only() {
+    let input = fast::parse("A is +1,+2 from X").unwrap().unwrap();
+
+    let index = input.index_of("X").unwrap();
+
+    assert!(input.definitions[index].is_empty());
+}
+
+#[test]
+fn v5_parse_long_name() {
+    let name = "Z".repeat(100);
+
+    let input = format!("{name} is at 10,20");
+
+    assert!(fast::parse(&input).unwrap().is_none());
+}
+
+#[test]
+fn v5_parse_personal_structure() {
+    let input = fast::parse(PERSONAL).unwrap().unwrap();
+
+    assert_eq!(input.definitions.len(), 941);
+
+    assert_eq!(input.definitions.iter().map(Vec::len).sum::<usize>(), 834);
+}
+
+// ============================================
+// V5 - Partie 1
+// ============================================
+
+#[test]
+fn v5_p1_example() {
+    assert_eq!(solve_part1_v5(EXAMPLE).unwrap(), (10185, 13797));
+}
+
+#[test]
+fn v5_p1_absolute() {
+    assert_eq!(solve_part1_v5("SHOVEL is at 10,20").unwrap(), (10, 20));
+}
+
+#[test]
+fn v5_p1_relative() {
+    let input = "\
+SHOVEL is +2,+4 from A
+A is at 10,20";
+
+    assert_eq!(solve_part1_v5(input).unwrap(), (12, 24));
+}
+
+#[test]
+fn v5_p1_between() {
+    let input = "\
+A is at 10,20
+B is at 20,40
+SHOVEL is between A and B";
+
+    assert_eq!(solve_part1_v5(input).unwrap(), (15, 30));
+}
+
+#[test]
+fn v5_p1_cycle() {
+    let input = "\
+SHOVEL is +0,+0 from A
+A is +0,+0 from SHOVEL";
+
+    assert!(solve_part1_v5(input).is_err());
+}
+
+#[test]
+fn v5_p1_alternative() {
+    let input = "\
+SHOVEL is +0,+0 from A
+SHOVEL is at 10,20";
+
+    assert_eq!(solve_part1_v5(input).unwrap(), (10, 20));
+}
+
+#[test]
+fn v5_p1_long_name_fallback() {
+    let name = "Z".repeat(100);
+
+    let input = format!("{name} is at 10,20\nSHOVEL is +2,+4 from {name}");
+
+    assert_eq!(solve_part1_v5(&input).unwrap(), (12, 24));
+}
+
+#[test]
+fn v5_p1_personal_without_fallback() {
+    let input = fast::parse(PERSONAL).unwrap().unwrap();
+
+    assert_eq!(fast::solve_part1(&input).unwrap(), (16477, 15111));
+}
+
+// ============================================
+// V5 - Partie 2
+// ============================================
+
+#[test]
+fn v5_p2_example() {
+    assert_eq!(solve_part2_v5(EXAMPLE_PART2).unwrap(), (6, 12));
+}
+
+#[test]
+fn v5_p2_absolute() {
+    assert_eq!(solve_part2_v5("X is at 10,20").unwrap(), (10, 20));
+}
+
+#[test]
+fn v5_p2_reverse_relative() {
+    let input = "\
+A is at 10,20
+A is +2,+4 from X";
+
+    assert_eq!(solve_part2_v5(input).unwrap(), (8, 16));
+}
+
+#[test]
+fn v5_p2_reverse_midpoint() {
+    let input = "\
+A is at 10,20
+B is at 6,12
+B is between A and X";
+
+    assert_eq!(solve_part2_v5(input).unwrap(), (2, 4));
+}
+
+#[test]
+fn v5_p2_fractional_intermediate() {
+    let input = "\
+A is at 0,0
+B is at 1,1
+C is between A and B
+C is between A and X";
+
+    assert_eq!(solve_part2_v5(input).unwrap(), (1, 1));
+}
+
+#[test]
+fn v5_p2_undetermined() {
+    assert!(solve_part2_v5("A is +1,+2 from X").is_err());
+}
+
+#[test]
+fn v5_p2_contradiction() {
+    let input = "\
+X is at 10,20
+X is at 11,20";
+
+    assert!(solve_part2_v5(input).is_err());
+}
+
+#[test]
+fn v5_p2_unrelated_contradiction() {
+    let input = "\
+X is at 10,20
+A is +1,+0 from B
+B is +1,+0 from A";
+
+    assert!(solve_part2_v5(input).is_err());
+}
+
+#[test]
+fn v5_p2_long_name_fallback() {
+    let name = "Z".repeat(100);
+
+    let input = format!("{name} is at 10,20\n{name} is +2,+4 from X");
+
+    assert_eq!(solve_part2_v5(&input).unwrap(), (8, 16));
+}
+
+#[test]
+fn v5_p2_personal_without_fallback() {
+    let input = fast::parse(PERSONAL).unwrap().unwrap();
+
+    assert_eq!(fast::solve_part2(&input).unwrap(), (15797, 15050));
+}
+
+// ============================================
+// V5 - Comparaison des cinq versions
+// ============================================
+
+#[test]
+fn v5_p1_compare_all_versions() {
+    let expected = solve_part1_v1(PERSONAL).unwrap();
+
+    assert_eq!(solve_part1_v2(PERSONAL).unwrap(), expected);
+    assert_eq!(solve_part1_v3(PERSONAL).unwrap(), expected);
+    assert_eq!(solve_part1_v4(PERSONAL).unwrap(), expected);
+    assert_eq!(solve_part1_v5(PERSONAL).unwrap(), expected);
+}
+
+#[test]
+fn v5_p2_compare_all_versions() {
+    let expected = solve_part2_v1(PERSONAL).unwrap();
+
+    assert_eq!(solve_part2_v2(PERSONAL).unwrap(), expected);
+    assert_eq!(solve_part2_v3(PERSONAL).unwrap(), expected);
+    assert_eq!(solve_part2_v4(PERSONAL).unwrap(), expected);
+    assert_eq!(solve_part2_v5(PERSONAL).unwrap(), expected);
+}
+
+// ============================================
+// Benchmark comparatif - Jour 07
+// ============================================
+
+#[test]
+#[ignore = "Benchmark comparatif facultatif"]
+fn benchmark_day07_versions() {
+    use std::hint::black_box;
+    use std::time::Instant;
+
+    const CAMPAIGNS: usize = 3;
+    const WARMUPS: usize = 100;
+    const RUNS: usize = 1000;
+    const VERSIONS: usize = 5;
+
+    type NumericSolver = fn(&str) -> Result<Point, String>;
+
+    let solvers: [[NumericSolver; VERSIONS]; 2] = [
+        [
+            solve_part1_v1,
+            solve_part1_v2,
+            solve_part1_v3,
+            solve_part1_v4,
+            solve_part1_v5,
+        ],
+        [
+            solve_part2_v1,
+            solve_part2_v2,
+            solve_part2_v3,
+            solve_part2_v4,
+            solve_part2_v5,
+        ],
+    ];
+
+    let expected = [(16477, 15111), (15797, 15050)];
+
+    // Stockage des medianes en nanosecondes.
+    let mut medians = [[[0.0_f64; VERSIONS]; 2]; CAMPAIGNS];
+
+    fn median(values: &[f64]) -> f64 {
+        assert!(!values.is_empty());
+
+        let mut sorted = values.to_vec();
+
+        sorted.sort_unstable_by(f64::total_cmp);
+
+        let middle = sorted.len() / 2;
+
+        if sorted.len().is_multiple_of(2) {
+            (sorted[middle - 1] + sorted[middle]) / 2.0
+        } else {
+            sorted[middle]
+        }
+    }
+
+    println!();
+    println!("==================================================");
+    println!(" AOC2026 - JOUR 07 - BENCHMARK COMPARATIF V1 A V5");
+    println!("==================================================");
+    println!("Campagnes    : {CAMPAIGNS}");
+    println!("Echauffements: {WARMUPS}");
+    println!("Mesures      : {RUNS}");
+    println!("Unite        : microsecondes");
+    println!();
+
+    // Verification initiale des dix solveurs.
+    for part in 0..2 {
+        for solver in solvers[part] {
+            assert_eq!(solver(PERSONAL).unwrap(), expected[part]);
+        }
+    }
+
+    for (campaign, campaign_medians) in medians.iter_mut().enumerate() {
+        println!();
+        println!(
+            "=============== CAMPAGNE {}/{} ===============",
+            campaign + 1,
+            CAMPAIGNS
+        );
+
+        // Rotation de l'ordre des parties.
+        for part_offset in 0..2 {
+            let part = (campaign + part_offset) % 2;
+
+            println!();
+            println!("PARTIE {}", part + 1);
+
+            println!(
+                "{:<8} {:>12} {:>12} {:>12} {:>12}",
+                "Version", "Minimum", "Maximum", "Moyenne", "Mediane"
+            );
+
+            // Rotation de l'ordre des versions.
+            for version_offset in 0..VERSIONS {
+                let version = (campaign + part + version_offset) % VERSIONS;
+
+                let solver = solvers[part][version];
+
+                // Echauffement hors chronometrage.
+                for _ in 0..WARMUPS {
+                    let result = black_box(solver(black_box(PERSONAL)));
+
+                    assert_eq!(result.unwrap(), expected[part]);
+                }
+
+                let mut samples = Vec::with_capacity(RUNS);
+
+                for _ in 0..RUNS {
+                    let start = Instant::now();
+
+                    let result = black_box(solver(black_box(PERSONAL)));
+
+                    let elapsed = start.elapsed();
+
+                    // Validation et stockage hors mesure.
+                    assert_eq!(result.unwrap(), expected[part]);
+
+                    samples.push(elapsed.as_nanos() as f64);
+                }
+
+                let minimum = samples.iter().copied().fold(f64::INFINITY, f64::min);
+
+                let maximum = samples.iter().copied().fold(0.0, f64::max);
+
+                let mean = samples.iter().sum::<f64>() / RUNS as f64;
+
+                let med = median(&samples);
+
+                campaign_medians[part][version] = med;
+
+                println!(
+                    "V{:<7} {:>12.3} {:>12.3} {:>12.3} {:>12.3}",
+                    version + 1,
+                    minimum / 1000.0,
+                    maximum / 1000.0,
+                    mean / 1000.0,
+                    med / 1000.0,
+                );
+            }
+        }
+    }
+
+    println!();
+    println!("==================================================");
+
+    // Transposition hors chronometrage :
+    // campagne / partie / version
+    // vers partie / version / campagne.
+    let medians: [[[f64; CAMPAIGNS]; VERSIONS]; 2] = std::array::from_fn(|part| {
+        std::array::from_fn(|version| {
+            std::array::from_fn(|campaign| medians[campaign][part][version])
+        })
+    });
+
+    println!(" MEDIANES PAR CAMPAGNE");
+    println!("==================================================");
+
+    for (part, part_medians) in medians.iter().enumerate() {
+        println!();
+        println!("PARTIE {}", part + 1);
+
+        println!(
+            "{:<8} {:>12} {:>12} {:>12} {:>12}",
+            "Version", "Campagne 1", "Campagne 2", "Campagne 3", "Reference"
+        );
+
+        for (version, values) in part_medians.iter().enumerate() {
+            println!(
+                "V{:<7} {:>12.3} {:>12.3} {:>12.3} {:>12.3}",
+                version + 1,
+                values[0] / 1000.0,
+                values[1] / 1000.0,
+                values[2] / 1000.0,
+                median(values) / 1000.0,
+            );
+        }
+    }
+
+    let mut references = [[0.0_f64; VERSIONS]; 2];
+
+    for (part, part_medians) in medians.iter().enumerate() {
+        for (version, values) in part_medians.iter().enumerate() {
+            references[part][version] = median(values) / 1000.0;
+        }
+    }
+
+    println!();
+    println!("==================================================");
+    println!(" SYNTHESE COMPARATIVE - MICROSECONDES");
+    println!("==================================================");
+
+    println!(
+        "{:<8} {:>12} {:>12} {:>12} {:>12}",
+        "Version", "Partie 1", "Partie 2", "Total", "Gain/V1"
+    );
+
+    let baseline = references[0][0] + references[1][0];
+
+    for version in 0..VERSIONS {
+        let p1 = references[0][version];
+        let p2 = references[1][version];
+        let total = p1 + p2;
+
+        let gain = (1.0 - total / baseline) * 100.0;
+
+        println!(
+            "V{:<7} {:>12.3} {:>12.3} {:>12.3} {:>11.2}%",
+            version + 1,
+            p1,
+            p2,
+            total,
+            gain,
+        );
+    }
+
+    println!();
+    println!("MEILLEURES VERSIONS DE LA SERIE");
+
+    for (part, values) in references.iter().enumerate() {
+        let (version, duration) = values
+            .iter()
+            .copied()
+            .enumerate()
+            .min_by(|a, b| a.1.total_cmp(&b.1))
+            .unwrap();
+
+        let gain = (1.0 - duration / values[0]) * 100.0;
+
+        println!(
+            "Partie {} : V{} - {:.3} us - gain {:.2}%",
+            part + 1,
+            version + 1,
+            duration,
+            gain,
+        );
+    }
+
+    println!();
+    println!("Echauffements : {}", CAMPAIGNS * WARMUPS * VERSIONS * 2);
+
+    println!("Mesures       : {}", CAMPAIGNS * RUNS * VERSIONS * 2);
+
+    println!("==================================================");
+}

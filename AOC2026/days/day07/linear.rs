@@ -1,6 +1,10 @@
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::BTreeMap;
+#[cfg(test)]
+use std::collections::{BTreeSet, HashMap};
 
-use super::{Instruction, Instructions, Point};
+use super::Point;
+#[cfg(test)]
+use super::{Instruction, Instructions};
 
 // ============================================
 // Arithmetique rationnelle exacte
@@ -247,6 +251,7 @@ impl Equation {
 // Indexation des variables
 // ============================================
 
+#[cfg(test)]
 fn collect_variables(instructions: &Instructions) -> BTreeSet<&str> {
     let mut names = BTreeSet::new();
 
@@ -272,6 +277,7 @@ fn collect_variables(instructions: &Instructions) -> BTreeSet<&str> {
     names
 }
 
+#[cfg(test)]
 fn build_equation(
     index: usize,
     instruction: &Instruction,
@@ -366,6 +372,7 @@ impl LinearSystem {
 // Interface du moteur algebrique
 // ============================================
 
+#[cfg(test)]
 pub(super) fn solve(instructions: &Instructions, target: &str) -> Result<Point, String> {
     let mut names = collect_variables(instructions);
 
@@ -392,6 +399,243 @@ pub(super) fn solve(instructions: &Instructions, target: &str) -> Result<Point, 
         if let Some(definitions) = instructions.get(name) {
             for instruction in definitions {
                 let equation = build_equation(indices[name], instruction, &indices)?;
+
+                system.insert(equation)?;
+            }
+        }
+    }
+
+    system.solve_last()
+}
+
+// ============================================
+// V2 - Propagation des valeurs connues
+// ============================================
+
+#[cfg(test)]
+fn propagate_known_v2(
+    equations: &mut [Equation],
+    variable_count: usize,
+) -> Result<Vec<Option<[Rational; 2]>>, String> {
+    use std::collections::VecDeque;
+
+    let mut known = vec![None; variable_count];
+
+    // Pour chaque variable, liste des equations
+    // contenant initialement cette variable.
+    let mut dependencies = vec![Vec::new(); variable_count];
+
+    let mut queue = VecDeque::new();
+
+    for (row, equation) in equations.iter().enumerate() {
+        for &variable in equation.coefficients.keys() {
+            dependencies[variable].push(row);
+        }
+
+        if equation.is_contradiction() {
+            return Err("Systeme incompatible.".to_string());
+        }
+
+        if equation.coefficients.len() == 1 {
+            queue.push_back(row);
+        }
+    }
+
+    while let Some(row) = queue.pop_front() {
+        let equation = &equations[row];
+
+        if equation.is_contradiction() {
+            return Err("Systeme incompatible.".to_string());
+        }
+
+        // L'equation peut avoir ete simplifiee
+        // depuis son ajout dans la file.
+        if equation.coefficients.len() != 1 {
+            continue;
+        }
+
+        let (variable, coefficient) = equation.leading().unwrap();
+
+        let value = [
+            equation.result[0].div(coefficient)?,
+            equation.result[1].div(coefficient)?,
+        ];
+
+        if let Some(previous) = known[variable] {
+            if previous != value {
+                return Err(format!("Valeurs contradictoires : {variable}"));
+            }
+
+            continue;
+        }
+
+        known[variable] = Some(value);
+
+        // Substitution dans toutes les equations
+        // qui contiennent cette variable.
+        for &affected_row in &dependencies[variable] {
+            let affected = &mut equations[affected_row];
+
+            let Some(factor) = affected.coefficients.remove(&variable) else {
+                continue;
+            };
+
+            for (result, coordinate) in affected.result.iter_mut().zip(value) {
+                *result = result.sub(factor.mul(coordinate)?)?;
+            }
+
+            if affected.is_contradiction() {
+                return Err("Systeme incompatible.".to_string());
+            }
+
+            if affected.coefficients.len() == 1 {
+                queue.push_back(affected_row);
+            }
+        }
+    }
+
+    Ok(known)
+}
+
+// ============================================
+// V2 - Solveur algebrique hybride
+// ============================================
+
+#[cfg(test)]
+pub(super) fn solve_v2(instructions: &Instructions, target: &str) -> Result<Point, String> {
+    let mut names = collect_variables(instructions);
+
+    if !names.remove(target) {
+        return Err(format!("Position recherchee inconnue : {target}"));
+    }
+
+    let mut ordered: Vec<&str> = names.into_iter().collect();
+
+    ordered.push(target);
+
+    let indices: HashMap<&str, usize> = ordered
+        .iter()
+        .enumerate()
+        .map(|(index, &name)| (name, index))
+        .collect();
+
+    let mut equations = Vec::new();
+
+    for &name in &ordered {
+        if let Some(definitions) = instructions.get(name) {
+            for instruction in definitions {
+                equations.push(build_equation(indices[name], instruction, &indices)?);
+            }
+        }
+    }
+
+    // Premiere phase : propagation exacte.
+    let known = propagate_known_v2(&mut equations, ordered.len())?;
+
+    // Deuxieme phase : elimination des equations
+    // qui n'ont pas pu etre resolues directement.
+    let mut system = LinearSystem::new(ordered.len());
+
+    for equation in equations {
+        if !equation.coefficients.is_empty() {
+            system.insert(equation)?;
+        } else if equation.is_contradiction() {
+            return Err("Systeme incompatible.".to_string());
+        }
+    }
+
+    // Meme lorsque la cible est deja connue,
+    // les equations restantes sont verifiees.
+    let target_index = ordered.len() - 1;
+
+    if let Some(value) = known[target_index] {
+        return Ok((value[0].to_i64()?, value[1].to_i64()?));
+    }
+
+    system.solve_last()
+}
+
+// ============================================
+// V3 - Construction directe des equations
+// ============================================
+
+use super::indexed::{IndexedInput, IndexedInstruction};
+
+fn remap_index_v3(index: usize, target: usize, last: usize) -> usize {
+    if index == target {
+        last
+    } else if index == last {
+        target
+    } else {
+        index
+    }
+}
+
+fn build_equation_v3(
+    index: usize,
+    instruction: IndexedInstruction,
+    target: usize,
+    last: usize,
+) -> Result<Equation, String> {
+    let remap = |value| remap_index_v3(value, target, last);
+
+    let index = remap(index);
+
+    match instruction {
+        IndexedInstruction::Absolute(point) => {
+            let mut equation = Equation::new(point);
+
+            equation.add_coefficient(index, Rational::integer(1))?;
+
+            Ok(equation)
+        }
+
+        IndexedInstruction::Relative { offset, reference } => {
+            let mut equation = Equation::new(offset);
+
+            equation.add_coefficient(index, Rational::integer(1))?;
+
+            equation.add_coefficient(remap(reference), Rational::integer(-1))?;
+
+            Ok(equation)
+        }
+
+        IndexedInstruction::Between { first, second } => {
+            let mut equation = Equation::new((0, 0));
+
+            equation.add_coefficient(index, Rational::integer(2))?;
+
+            equation.add_coefficient(remap(first), Rational::integer(-1))?;
+
+            equation.add_coefficient(remap(second), Rational::integer(-1))?;
+
+            Ok(equation)
+        }
+    }
+}
+
+// ============================================
+// V3 - Elimination directe indexee
+// ============================================
+
+pub(super) fn solve_v3(input: &IndexedInput<'_>, target: &str) -> Result<Point, String> {
+    let target_index = input.index_of(target)?;
+    let last = input.len() - 1;
+
+    let mut system = LinearSystem::new(input.len());
+
+    // Les positions absolues sont inserees en premier.
+    // Elles fournissent des pivots simples et peu denses.
+    for absolute_pass in [true, false] {
+        for (index, definitions) in input.definitions.iter().enumerate() {
+            for &instruction in definitions {
+                let is_absolute = matches!(instruction, IndexedInstruction::Absolute(_));
+
+                if is_absolute != absolute_pass {
+                    continue;
+                }
+
+                let equation = build_equation_v3(index, instruction, target_index, last)?;
 
                 system.insert(equation)?;
             }
