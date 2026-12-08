@@ -15,6 +15,8 @@
 | Partie 1 | ⭐ Validée |
 | Partie 2 | ⭐ Validée |
 | Version initiale | V1 |
+| Version définitive P1 | V5 |
+| Version définitive P2 | V4 |
 | Dépendances externes | 0 |
 
 ## Énoncé original
@@ -401,7 +403,7 @@ La chaîne complète n'est jamais construite.
 - Absence de mutualisation entre caractères.
 - Coût des opérations intermédiaires en u128.
 
-## Complexités algorithmiques
+## Complexités algorithmiques — V1
 
 ### Notations
 
@@ -466,7 +468,7 @@ days/day08/
 |---|---|
 | solution.rs | Parsing, génération directe et solveurs publics |
 | reverse.rs | Calculs triangulaires et résolution inverse |
-| tests.rs | Tests fonctionnels |
+| tests.rs | Tests fonctionnels et benchmark comparatif |
 | prompt.md | Énoncé original |
 | README.md | Traduction et documentation |
 | example.txt | Données d'exemple |
@@ -567,11 +569,11 @@ Temps cumulé indicatif : 4,864 µs.
 
 Nombre total de mesures : 600.
 
-Ces références seront remplacées, pour les comparaisons
-finales, par des mesures réalisées selon un protocole
-commun à toutes les versions.
+Ces références historiques sont conservées à titre indicatif.
+Les comparaisons définitives utilisent les mesures obtenues
+selon un protocole commun à toutes les versions.
 
-## Optimisations envisagées
+## Programme initial d'optimisation
 
 | Version | Partie 1 | Partie 2 |
 |---|---|---|
@@ -581,10 +583,10 @@ commun à toutes les versions.
 | V4 | Résolution inverse directe | Résolution inverse par blocs |
 | V5 | Optimisation des meilleures techniques | Résolution par blocs optimisée |
 
-Ce programme reste prévisionnel.
+Ce tableau présente le programme initial d'optimisation.
 
-Les versions définitives seront sélectionnées selon les
-résultats des tests et des benchmarks comparatifs.
+Les optimisations effectivement réalisées et les versions
+retenues sont détaillées dans le bilan final.
 
 ## Notions étudiées
 
@@ -673,3 +675,389 @@ de quelques microsecondes.
 
 La V1 constitue désormais notre référence fonctionnelle
 avant le développement des versions optimisées.
+
+---
+
+## Bilan final des optimisations
+
+Cinq versions algorithmiques ont été développées et comparées.
+
+L'objectif principal était de supprimer la construction
+de la chaîne complète, puis de réduire les calculs,
+les allocations et les traitements redondants.
+
+### V1 — Solution de référence
+
+Partie 1 :
+
+- Construction complète de la chaîne.
+- Allocation d'un vecteur temporaire à chaque étape.
+- Extraction du mot de passe après génération.
+
+Partie 2 :
+
+- Résolution inverse caractère par caractère.
+- Recherche exponentielle puis dichotomique des étapes.
+- Calculs triangulaires protégés par des u128.
+
+### V2 — Optimisation des opérations élémentaires
+
+Partie 1 :
+
+- Suppression du vecteur temporaire à chaque étape.
+- Ajout direct des caractères dans le vecteur principal.
+
+Partie 2 :
+
+- Remplacement de la recherche dichotomique par une
+  inversion mathématique des nombres triangulaires.
+- Utilisation de la racine carrée entière.
+- Conservation d'une résolution indépendante des caractères.
+
+Pour un indice i situé après la graine :
+
+```text
+q = i - S
+N = ceil(isqrt(1 + 8 × q) / 2)
+```
+
+Cette formule permet de retrouver directement l'étape
+contenant le caractère recherché, sans calcul flottant.
+
+### V3 — Réduction des traitements redondants
+
+Partie 1 :
+
+- Préallocation de la chaîne.
+- Génération limitée à la longueur nécessaire.
+- Suppression des caractères inutiles de la dernière étape.
+
+Partie 2 :
+
+- Mutualisation des recherches inverses.
+- Réutilisation des informations communes aux caractères voisins.
+- Réduction des calculs répétés.
+
+### V4 — Résolution inverse par intervalles
+
+Les deux parties utilisent désormais une résolution inverse.
+
+Au lieu de résoudre chaque caractère indépendamment,
+l'algorithme traite des intervalles de caractères.
+
+Soit un intervalle [a, b[ entièrement contenu dans
+le bloc ajouté à l'étape N.
+
+Avec :
+
+```text
+B = S + (N - 1) × N / 2
+```
+
+L'intervalle source correspondant est :
+
+```text
+source_start = 2 × N - 1 - (b - B)
+source_end   = 2 × N - 1 - (a - B)
+```
+
+L'orientation de lecture est inversée à chaque remontée.
+
+Lorsqu'un intervalle traverse plusieurs blocs, il est
+découpé en sous-intervalles.
+
+Lorsque la graine est atteinte, les caractères sont
+directement copiés dans le résultat.
+
+Avantages :
+
+- Aucune construction de la chaîne complète.
+- Mutualisation des remontées inverses.
+- Copie directe des portions de graine.
+- Même stratégie algorithmique pour les deux parties.
+
+### V5 — Optimisation des coûts constants
+
+La V5 conserve le principe de résolution par intervalles.
+
+Elle introduit :
+
+- Un parsing empruntant directement les octets de la graine.
+- La suppression de l'allocation de la graine.
+- Une racine carrée entière sur u64 lorsque cela est possible.
+- Un repli vers u128 pour les indices extrêmes.
+- Des remontées itératives lorsqu'un intervalle entier
+  appartient à un même bloc.
+- Une récursion réservée aux découpages nécessaires.
+
+Sur le chemin nominal, seule la construction du résultat
+nécessite une allocation dynamique.
+
+Aucun code unsafe et aucune dépendance externe
+ne sont nécessaires.
+
+## Benchmarks comparatifs finaux
+
+### Protocole expérimental
+
+| Paramètre | Valeur |
+|---|---|
+| Versions comparées | V1 à V5 |
+| Parties | 1 et 2 |
+| Séries indépendantes | 2 |
+| Campagnes par série | 3 |
+| Échauffements par solveur et campagne | 100 |
+| Mesures par solveur et campagne | 1000 |
+| Échauffements totaux | 6000 |
+| Mesures totales | 60000 |
+| Compilation | Release |
+| Données | Personnelles |
+| Ordre des versions | Rotation |
+| Ordre des parties | Alternance |
+| Protection du benchmark | black_box |
+| Lecture du fichier | Exclue |
+| Parsing | Inclus |
+| Construction de la String | Incluse |
+| Libération du résultat | Exclue |
+| Validation des résultats | Hors chronométrage |
+
+Chaque solveur est exécuté dans le même programme de test.
+
+Les références définitives correspondent aux médianes
+des six médianes de campagne.
+
+Une correction Clippy portant sur l'organisation du tableau
+de statistiques a été effectuée après les mesures.
+Elle ne modifie pas les solveurs ni la zone chronométrée.
+
+### Partie 1 — Médianes des campagnes
+
+Toutes les valeurs sont exprimées en nanosecondes.
+
+| Version | S1-C1 | S1-C2 | S1-C3 | S2-C1 | S2-C2 | S2-C3 | Médiane finale |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| V1 | 1341 | 2473,5 | 1280 | 1476 | 1121 | 1152 | 1310,5 |
+| V2 | 1400 | 1932 | 1306 | 1171 | 1190 | 1210 | 1258 |
+| V3 | 1252 | 1921 | 1767 | 1077 | 1059 | 1088 | 1170 |
+| V4 | 386 | 493 | 347 | 497 | 338 | 336 | 366,5 |
+| V5 | 375 | 573 | 356 | 327 | 326 | 330 | **343** |
+
+### Partie 2 — Médianes des campagnes
+
+| Version | S1-C1 | S1-C2 | S1-C3 | S2-C1 | S2-C2 | S2-C3 | Médiane finale |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| V1 | 4559 | 6072,5 | 3889 | 3894 | 3896 | 3894 | 3895 |
+| V2 | 2286 | 2217 | 2010 | 2004 | 2017 | 2011 | 2014 |
+| V3 | 521 | 481 | 456 | 504 | 501 | 501 | 501 |
+| V4 | 437 | 408 | 395 | 394 | 395 | 395 | **395** |
+| V5 | 441 | 409 | 397 | 398 | 393 | 400 | 399 |
+
+### Comparaison consolidée
+
+| Version | Partie 1 | Partie 2 | Total indicatif | Gain global / V1 |
+|---|---:|---:|---:|---:|
+| V1 | 1310,5 ns | 3895 ns | 5205,5 ns | Référence |
+| V2 | 1258 ns | 2014 ns | 3272 ns | 37,14 % |
+| V3 | 1170 ns | 501 ns | 1671 ns | 67,90 % |
+| V4 | 366,5 ns | **395 ns** | 761,5 ns | 85,37 % |
+| V5 | **343 ns** | 399 ns | 742 ns | 85,75 % |
+| V5 + V4 | **343 ns** | **395 ns** | **738 ns** | **85,82 %** |
+
+Le total indicatif correspond à la somme des deux
+médianes consolidées et non à une mesure simultanée.
+
+### Visualisation des performances
+
+```text
+PARTIE 1
+
+V1  ████████████████████  1310,5 ns
+V2  ███████████████████   1258,0 ns
+V3  ██████████████████    1170,0 ns
+V4  ██████                 366,5 ns
+V5  █████                  343,0 ns
+
+PARTIE 2
+
+V1  ████████████████████  3895,0 ns
+V2  ██████████            2014,0 ns
+V3  ███                    501,0 ns
+V4  ██                     395,0 ns
+V5  ██                     399,0 ns
+```
+
+### Régularité des performances
+
+| Version | Victoires P1 | Victoires P2 |
+|---|---:|---:|
+| V1 | 0/6 | 0/6 |
+| V2 | 0/6 | 0/6 |
+| V3 | 0/6 | 0/6 |
+| V4 | 2/6 | 5/6 |
+| V5 | 4/6 | 1/6 |
+
+### Sélection des versions définitives
+
+| Partie | Version retenue | Médiane |
+|---|---|---:|
+| Partie 1 | V5 | 343 ns |
+| Partie 2 | V4 | 395 ns |
+
+La V5 est retenue pour la partie 1 en raison de sa
+meilleure médiane consolidée et de la suppression
+de l'allocation de la graine.
+
+La V4 est retenue pour la partie 2 conformément au
+classement expérimental.
+
+Son avance de 4 ns sur la V5 représente environ 1 %.
+
+Cet écart reste faible au regard du bruit de mesure
+et ne démontre pas une supériorité statistique certaine.
+
+Les dix solveurs sont conservés pour les tests
+différentiels et les comparaisons futures.
+
+### Gains définitifs
+
+| Indicateur | V1 | Version retenue | Gain | Accélération |
+|---|---:|---:|---:|---:|
+| Partie 1 | 1310,5 ns | 343 ns | 73,83 % | x3,82 |
+| Partie 2 | 3895 ns | 395 ns | 89,86 % | x9,86 |
+| Total indicatif | 5205,5 ns | 738 ns | 85,82 % | x7,05 |
+
+## Complexités algorithmiques définitives
+
+### Notations complémentaires
+
+| Symbole | Signification |
+|---|---|
+| K | Nombre total de traitements d'intervalles, remontées comprises |
+| D | Profondeur maximale des remontées inverses |
+
+Les autres notations sont identiques à celles
+présentées dans l'analyse de la V1.
+
+### Complexité temporelle
+
+| Version | Partie 1 | Partie 2 |
+|---|---|---|
+| V1 | O(I + T) | O(I + L × log(T + 1)) |
+| V2 | O(I + T) | O(I + L × D) |
+| V3 | O(I + T) | O(I + L × D) |
+| V4 | O(I + L + K) | O(I + L + K) |
+| V5 | O(I + L + K) | O(I + L + K) |
+
+Les complexités de la V3 sont des bornes supérieures.
+
+La mutualisation des calculs permet de réduire
+le coût réel sans nécessairement modifier cette borne.
+
+Les complexités supposent un coût constant pour
+les opérations sur des entiers de taille fixe.
+
+### Complexité mémoire des versions retenues
+
+| Partie | Version | Mémoire |
+|---|---|---|
+| Partie 1 | V5 | O(L + D) |
+| Partie 2 | V4 | O(S + L + D) |
+
+La mémoire indiquée inclut le résultat et exclut
+le texte d'entrée déjà disponible.
+
+La V5 emprunte directement la graine, contrairement
+à la V4 qui en conserve une copie.
+
+La profondeur des remontées est asymptotiquement
+d'ordre O(log log T).
+
+Aucune des deux versions retenues ne nécessite
+une allocation proportionnelle à la position recherchée.
+
+## Validation fonctionnelle finale
+
+### Progression des tests
+
+| Version | Nouveaux tests | Total J08 | Total global |
+|---|---:|---:|---:|
+| V1 | 100 | 100 | 979 |
+| V2 | 30 | 130 | 1009 |
+| V3 | 30 | 160 | 1039 |
+| V4 | 30 | 190 | 1069 |
+| V5 | 30 | 220 | 1099 |
+
+Les tests supplémentaires couvrent notamment :
+
+- Les différentes méthodes de génération.
+- L'inversion des nombres triangulaires.
+- La résolution inverse par intervalles.
+- Les changements d'orientation.
+- Les frontières entre blocs.
+- Les comparaisons exhaustives sur de petits intervalles.
+- Les indices proches de u64::MAX.
+- La transition entre les calculs u64 et u128.
+- Le parsing emprunté.
+- Les comparaisons entre les cinq versions.
+
+### Bilan technique
+
+| Indicateur | Résultat |
+|---|---|
+| Tests fonctionnels J08 | 220/220 |
+| Tests fonctionnels des journées | 1068/1068 |
+| Tests de l'infrastructure | 31/31 |
+| Tests fonctionnels globaux | 1099/1099 |
+| Benchmarks facultatifs globaux | 8 |
+| Tests en échec | 0 |
+| Rustfmt | Conforme |
+| Clippy | 0 avertissement |
+| Dépendances externes | 0 |
+| Étoiles J08 | 2/2 |
+
+## Reproduire les benchmarks comparatifs
+
+Première série :
+
+```sh
+docker compose run --rm \
+    -e AOC_BENCH_SERIES=1 \
+    aoc cargo test --release \
+    benchmark_compare_versions_day08 \
+    -- --ignored --nocapture --test-threads=1
+```
+
+Deuxième série :
+
+```sh
+docker compose run --rm \
+    -e AOC_BENCH_SERIES=2 \
+    aoc cargo test --release \
+    benchmark_compare_versions_day08 \
+    -- --ignored --nocapture --test-threads=1
+```
+
+Les résultats peuvent varier selon le matériel,
+la fréquence du processeur, la charge du système
+et les conditions d'exécution.
+
+## Conclusion
+
+Le jour 08 illustre l'intérêt d'une transformation
+mathématique du problème avant son optimisation technique.
+
+La construction complète de la chaîne est remplacée
+par une résolution inverse des positions recherchées.
+
+La résolution par intervalles permet ensuite de
+mutualiser les traitements entre caractères voisins.
+
+Les versions définitives sont V5 pour la partie 1
+et V4 pour la partie 2.
+
+Le temps cumulé indicatif passe de 5205,5 ns à 738 ns,
+soit une réduction de 85,82 % et une accélération
+d'environ 7,05 fois.
+
+Les deux étoiles sont obtenues et les cinq versions
+restent disponibles pour les comparaisons futures.

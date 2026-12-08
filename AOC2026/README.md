@@ -39,9 +39,9 @@
 
 ### Calendrier 2026
 
-**Étoiles obtenues : 12 / 24**
+**Étoiles obtenues : 16 / 24**
 
-`██████████░░░░░░░░░░` **50 %**
+`█████████████░░░░░░░` **66,67 %**
 
 | Jour | Exercice | Partie 1 | Partie 2 | Documentation |
 |---|---|---|---|---|
@@ -51,8 +51,8 @@
 | 04 | [Perilous Pier](days/day04/README.md) | ⭐ | ⭐ | ✅ |
 | 05 | [Rhythmic Factory](days/day05/README.md) | ⭐ | ⭐ | ✅ |
 | 06 | [Obscured Airfield](days/day06/README.md) | ⭐ | ⭐ | ✅ |
-| 07 | À découvrir | ⬜ | ⬜ | ⬜ |
-| 08 | À découvrir | ⬜ | ⬜ | ⬜ |
+| 07 | [Lava Flows](days/day07/README.md) | ⭐ | ⭐ | ✅ |
+| 08 | [Word Pass](days/day08/README.md) | ⭐ | ⭐ | ✅ |
 | 09 | À découvrir | ⬜ | ⬜ | ⬜ |
 | 10 | À découvrir | ⬜ | ⬜ | ⬜ |
 | 11 | À découvrir | ⬜ | ⬜ | ⬜ |
@@ -250,18 +250,18 @@ docker compose run --rm aoc cargo clippy --all-targets -- -D warnings
 | Avertissements Clippy | 0 |
 | Dépendances externes | 0 |
 
-### Bilan actuel — Jour 06 terminé
+### Bilan actuel — Jour 08 terminé
 
 | Indicateur | Résultat |
 |---|---|
 | Tests de l'infrastructure | 31/31 |
-| Tests fonctionnels des journées | 648/648 |
-| Total des tests fonctionnels | 679/679 |
-| Benchmarks facultatifs | 6 |
+| Tests fonctionnels des journées | 1068/1068 |
+| Total des tests fonctionnels | 1099/1099 |
+| Benchmarks facultatifs | 8 |
 | Avertissements Clippy | 0 |
 | Dépendances externes | 0 |
-| Journées terminées | 6/12 |
-| Étoiles obtenues | 12/24 |
+| Journées terminées | 8/12 |
+| Étoiles obtenues | 16/24 |
 
 ## Performances
 
@@ -319,8 +319,8 @@ La méthodologie exacte est documentée pour chaque journée.
 | 04 | 227,862 µs | 187,606 µs | O(N × L²)* | O(n + B × n log n)* |
 | 05 | 3,312 µs | 440,744 µs | O(K × (C + log K))* | O(ceil(M/64) + U × B × C)* |
 | 06 | 92,448 µs | 105,202 µs | O(S + V + E + R)* | O(S + V + E + R)* |
-| 07 | — | — | — | — |
-| 08 | — | — | — | — |
+| 07 | 150,387 µs | 374,539 µs | O(S + N + E)* | O(S + M + K × W)* |
+| 08 | 343 ns | 395 ns | O(I + L + K)* | O(I + L + K)* |
 | 09 | — | — | — | — |
 | 10 | — | — | — | — |
 | 11 | — | — | — | — |
@@ -358,6 +358,27 @@ Les versions retenues sont V5 pour P1 et V4 pour P2.
   Les temps correspondent aux médianes des six médianes de campagne,
   obtenues lors de deux séries comparatives totalisant 60000 mesures.
   Le gain global indicatif par rapport à V1 est de 92,90 %.
+
+* Jour 07 : V5 retenue pour les deux parties.
+  S représente la taille du texte, N le nombre de variables
+  et E le nombre de dépendances.
+  M représente le nombre d'équations, K le nombre
+  d'opérations d'élimination et W leur largeur maximale.
+  Les complexités sont exprimées en opérations arithmétiques,
+  avec un coût moyen du hachage pour la partie 1.
+  Les temps correspondent aux médianes des six médianes de campagne,
+  obtenues lors de deux séries comparatives totalisant 60000 mesures.
+  Le gain global indicatif par rapport à V1 est de 68,64 %.
+
+* Jour 08 : V5 retenue pour P1 et V4 pour P2.
+  I représente la taille du texte d'entrée,
+  L la longueur du mot de passe et K le nombre total
+  de traitements d'intervalles, remontées comprises.
+  Les deux parties utilisent une résolution inverse
+  sans construction de la chaîne complète.
+  Les temps correspondent aux médianes des six médianes de campagne,
+  obtenues lors de deux séries comparatives totalisant 60000 mesures.
+  Le gain global indicatif par rapport à V1 est de 85,82 %.
 
 ## Objectifs de performance
 
