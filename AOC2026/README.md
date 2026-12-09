@@ -39,9 +39,9 @@
 
 ### Calendrier 2026
 
-**Étoiles obtenues : 16 / 24**
+**Étoiles obtenues : 18 / 24**
 
-`█████████████░░░░░░░` **66,67 %**
+`███████████████░░░░░` **75,00 %**
 
 | Jour | Exercice | Partie 1 | Partie 2 | Documentation |
 |---|---|---|---|---|
@@ -53,7 +53,7 @@
 | 06 | [Obscured Airfield](days/day06/README.md) | ⭐ | ⭐ | ✅ |
 | 07 | [Lava Flows](days/day07/README.md) | ⭐ | ⭐ | ✅ |
 | 08 | [Word Pass](days/day08/README.md) | ⭐ | ⭐ | ✅ |
-| 09 | À découvrir | ⬜ | ⬜ | ⬜ |
+| 09 | [Peaceful Parlor](days/day09/README.md) | ⭐ | ⭐ | ✅ |
 | 10 | À découvrir | ⬜ | ⬜ | ⬜ |
 | 11 | À découvrir | ⬜ | ⬜ | ⬜ |
 | 12 | À découvrir | ⬜ | ⬜ | ⬜ |
@@ -250,18 +250,20 @@ docker compose run --rm aoc cargo clippy --all-targets -- -D warnings
 | Avertissements Clippy | 0 |
 | Dépendances externes | 0 |
 
-### Bilan actuel — Jour 08 terminé
+### Bilan actuel — Jour 09 terminé
 
 | Indicateur | Résultat |
 |---|---|
 | Tests de l'infrastructure | 31/31 |
-| Tests fonctionnels des journées | 1068/1068 |
-| Total des tests fonctionnels | 1099/1099 |
-| Benchmarks facultatifs | 8 |
+| Tests fonctionnels des journées | 1289/1289 |
+| Total des tests fonctionnels | 1320/1320 |
+| Benchmarks facultatifs | 9 |
+| Diagnostics facultatifs | 4 |
+| Total des tests enregistrés | 1333 |
 | Avertissements Clippy | 0 |
 | Dépendances externes | 0 |
-| Journées terminées | 8/12 |
-| Étoiles obtenues | 16/24 |
+| Journées terminées | 9/12 |
+| Étoiles obtenues | 18/24 |
 
 ## Performances
 
@@ -321,7 +323,7 @@ La méthodologie exacte est documentée pour chaque journée.
 | 06 | 92,448 µs | 105,202 µs | O(S + V + E + R)* | O(S + V + E + R)* |
 | 07 | 150,387 µs | 374,539 µs | O(S + N + E)* | O(S + M + K × W)* |
 | 08 | 343 ns | 395 ns | O(I + L + K)* | O(I + L + K)* |
-| 09 | — | — | — | — |
+| 09 | 683,484 µs | 1,663845 ms | O(N) | O(N)* |
 | 10 | — | — | — | — |
 | 11 | — | — | — | — |
 | 12 | — | — | — | — |
@@ -379,6 +381,19 @@ Les versions retenues sont V5 pour P1 et V4 pour P2.
   Les temps correspondent aux médianes des six médianes de campagne,
   obtenues lors de deux séries comparatives totalisant 60000 mesures.
   Le gain global indicatif par rapport à V1 est de 85,82 %.
+
+* Jour 09 : V5 retenue pour P1 et V4 pour P2.
+  N représente le nombre de cases de la grille.
+  La partie 1 utilise une table de déduction précalculée
+  et une propagation directe des contraintes.
+  La partie 2 utilise la fusion incrémentale des chemins,
+  sans reconstruction de l'Union-Find.
+  La complexité P2 indiquée exclut le fallback avec
+  backtracking, dont le coût peut être exponentiel.
+  Aucun fallback n'a été nécessaire sur les données personnelles.
+  Les temps correspondent aux médianes des six médianes de campagne,
+  obtenues lors de deux séries comparatives totalisant 60000 mesures.
+  Le gain global indicatif par rapport à V1 est de 77,56 %.
 
 ## Objectifs de performance
 
