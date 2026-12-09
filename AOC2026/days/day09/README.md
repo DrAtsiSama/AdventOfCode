@@ -432,3 +432,231 @@ docker compose run --rm aoc cargo fmt --check
 docker compose run --rm aoc \
     cargo clippy --all-targets -- -D warnings
 ```
+
+---
+
+## Optimisations V2 à V5
+
+### V2 — Représentation compacte
+
+- Remplacement de la grille imbriquée par une grille linéaire.
+- Encodage des connexions ouvertes et fermées sur un octet.
+- Utilisation de masques binaires pour les contraintes.
+- Conservation de la propagation globale.
+- Conservation du solveur V1 comme fallback.
+
+### V3 — Propagation événementielle
+
+- File de travail contenant les cases à réexaminer.
+- Propagation locale après modification des contraintes.
+- Gestion incrémentale des composantes.
+- Réduction du nombre de parcours globaux.
+- Six phases globales observées sur les données personnelles.
+
+### V4 — Fusion incrémentale des chemins
+
+- Ajout d'une bordure artificielle autour de la grille.
+- Simplification de l'accès aux voisins.
+- Mémorisation des extrémités et tailles des chemins.
+- Fusion des chemins en temps constant.
+- Interdiction immédiate des cycles prématurés.
+- Suppression des reconstructions de l'Union-Find.
+- Validation finale indépendante par parcours DFS.
+
+Sur les données personnelles :
+
+- 19 000 pistes actives.
+- 18 999 fusions de chemins.
+- 844 fermetures prématurées interdites.
+- Aucun recours au fallback.
+
+### V5 — Optimisation des coûts constants
+
+- Table de déduction de 256 entrées générée à la compilation.
+- Table de coût précalculée.
+- Mémorisation des contraintes locales en partie 1.
+- Propagation directe des contraintes.
+- Pile LIFO autorisant les doublons.
+- Calcul incrémental du coût en partie 1.
+- Validation séquentielle du cycle en partie 2.
+
+La partie 1 traite 11 339 cases, contre 19 807 en V4.
+
+Les 11 339 pistes réparées et les 1 893 pistes encore
+indéterminées sont identiques aux versions précédentes.
+
+La partie 2 conserve les 18 999 fusions de la V4,
+sans recours au fallback.
+
+## Complexités algorithmiques finales
+
+| Version | Partie 1 | Partie 2 sans backtracking | Mémoire |
+|---|---|---|---|
+| V1 | O(R × N) | O(R × N × α(N)) | O(N) |
+| V2 | O(R × N) | O(R × N × α(N)) | O(N) |
+| V3 | O(N) | O(N + (G + 1) × N × α(N)) | O(N) |
+| V4 | O(N) | O(N) | O(N) |
+| V5 | O(N) | O(N) | O(N) |
+
+Avec :
+
+- N : nombre de cases de la grille.
+- R : nombre de passes de propagation.
+- G : nombre de phases globales.
+- α(N) : fonction inverse d'Ackermann.
+
+Les complexités P2 excluent le fallback avec backtracking,
+dont le coût temporel peut être exponentiel.
+
+Les complexités mémoire indiquées concernent également
+la résolution sans backtracking.
+
+## Protocole de benchmark comparatif
+
+Les cinq versions sont comparées indépendamment pour
+chacune des deux parties.
+
+| Paramètre | Valeur |
+|---|---:|
+| Versions | 5 |
+| Parties | 2 |
+| Séries | 2 |
+| Campagnes par série | 3 |
+| Échauffements par solveur et campagne | 100 |
+| Mesures par solveur et campagne | 1 000 |
+| Échauffements totaux | 6 000 |
+| Mesures chronométrées totales | 60 000 |
+
+Le chronométrage inclut le parsing et la résolution.
+
+La lecture du fichier, la vérification des résultats et
+la conversion finale en chaîne de caractères sont exclues.
+
+L'ordre des versions et des parties varie entre les campagnes.
+
+Le critère de sélection est la médiane des six médianes
+de campagne, calculée indépendamment pour chaque solveur.
+
+Toutes les réponses ont été vérifiées.
+
+### Médianes brutes — Partie 1
+
+Toutes les valeurs sont exprimées en microsecondes.
+
+| Version | S1 C1 | S1 C2 | S1 C3 | S2 C1 | S2 C2 | S2 C3 |
+|---|---:|---:|---:|---:|---:|---:|
+| V1 | 2286,347 | 1924,909 | 1933,563 | 2233,950 | 2227,680 | 2249,569 |
+| V2 | 1264,715 | 1115,789 | 1104,818 | 1262,377 | 1277,663 | 1272,380 |
+| V3 | 840,191 | 742,308 | 718,245 | 848,906 | 854,424 | 846,033 |
+| V4 | 911,260 | 768,291 | 757,827 | 885,472 | 888,322 | 885,953 |
+| V5 | 652,289 | 614,706 | 617,172 | 725,482 | 714,679 | 727,613 |
+
+### Médianes brutes — Partie 2
+
+| Version | S1 C1 | S1 C2 | S1 C3 | S2 C1 | S2 C2 | S2 C3 |
+|---|---:|---:|---:|---:|---:|---:|
+| V1 | 8303,027 | 7013,430 | 8439,061 | 8117,444 | 8298,050 | 8157,340 |
+| V2 | 7341,059 | 7077,690 | 7109,356 | 7039,022 | 7021,684 | 7037,368 |
+| V3 | 3716,531 | 3651,894 | 3120,414 | 3711,877 | 3612,554 | 3718,383 |
+| V4 | 1680,247 | 1669,399 | 1446,132 | 1631,850 | 1658,290 | 1669,995 |
+| V5 | 1747,461 | 1734,043 | 1482,609 | 1702,214 | 1710,039 | 1737,073 |
+
+### Résultats consolidés
+
+| Version | P1 (µs) | P2 (µs) | Total (µs) | Gain / V1 |
+|---|---:|---:|---:|---:|
+| V1 | 2230,8150 | 8227,6950 | 10458,5100 | Référence |
+| V2 | 1263,5460 | 7058,3560 | 8321,9020 | 20,43 % |
+| V3 | 843,1120 | 3681,8855 | 4524,9975 | 56,73 % |
+| V4 | 885,7125 | 1663,8445 | 2549,5570 | 75,62 % |
+| V5 | 683,4840 | 1722,0410 | 2405,5250 | 77,00 % |
+| Hybride V5/V4 | 683,4840 | 1663,8445 | 2347,3285 | 77,56 % |
+
+Le total correspond à la somme des deux médianes
+consolidées, et non à une mesure conjointe des deux parties.
+
+### Représentation graphique
+
+```text
+Temps cumulé P1 + P2
+
+V1       ██████████████████████████████  10458,510 µs
+V2       ████████████████████████         8321,902 µs
+V3       █████████████                    4524,998 µs
+V4       ███████                          2549,557 µs
+V5       ███████                          2405,525 µs
+Hybride  ███████                          2347,329 µs
+```
+
+## Sélection des solveurs définitifs
+
+| Indicateur | Partie 1 | Partie 2 |
+|---|---:|---:|
+| Version retenue | V5 | V4 |
+| Médiane consolidée | 683,484 µs | 1663,845 µs |
+| Gain par rapport à V1 | 69,36 % | 79,78 % |
+| Accélération | ×3,26 | ×4,94 |
+| Campagnes remportées | 6/6 | 6/6 |
+| Complexité sans backtracking | O(N) | O(N) |
+
+La solution hybride réduit le temps cumulé de 77,56 %,
+soit une accélération globale de ×4,46.
+
+La V5 est retenue pour la partie 1 grâce à la propagation
+directe des contraintes et à la table de déduction.
+
+La V4 est retenue pour la partie 2 grâce à ses meilleures
+performances mesurées sur les six campagnes.
+
+Toutes les versions historiques sont conservées pour
+les tests et les benchmarks.
+
+Le solveur V1 P2 reste également disponible en production
+comme fallback.
+
+## Tests fonctionnels finaux
+
+| Version | Tests ajoutés | Cumul Jour 09 | Cumul global |
+|---|---:|---:|---:|
+| V1 | 101 | 101 | 1200 |
+| V2 | 30 | 131 | 1230 |
+| V3 | 30 | 161 | 1260 |
+| V4 | 30 | 191 | 1290 |
+| V5 | 30 | 221 | 1320 |
+
+Bilan :
+
+- 221 tests fonctionnels pour le jour 09.
+- 1320 tests fonctionnels globaux.
+- 9 benchmarks comparatifs facultatifs.
+- 4 diagnostics facultatifs.
+- 1333 tests enregistrés au total.
+
+## Reproduire les benchmarks
+
+### Série 1
+
+```bash
+docker compose run --rm -e AOC_BENCH_SERIES=1 aoc \
+    cargo test --release benchmark_compare_versions_day09 \
+    -- --ignored --nocapture --test-threads=1
+```
+
+### Série 2
+
+```bash
+docker compose run --rm -e AOC_BENCH_SERIES=2 aoc \
+    cargo test --release benchmark_compare_versions_day09 \
+    -- --ignored --nocapture --test-threads=1
+```
+
+## Résultats définitifs
+
+| Données | Partie 1 | Partie 2 |
+|---|---:|---:|
+| Exemple principal | 290521 | 662985 |
+| Petit exemple | 50104 | 50104 |
+| Grand exemple | 1853455 | 2663193 |
+| Données personnelles | 7948364570 | 8651487363 |
+
+Les deux étoiles ont été obtenues.

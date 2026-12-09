@@ -1,3 +1,10 @@
+#[path = "paths.rs"]
+mod paths;
+
+#[cfg(test)]
+#[path = "compact.rs"]
+mod compact;
+
 #[path = "circuit.rs"]
 mod circuit;
 
@@ -18,6 +25,7 @@ const SHAPES: [(u8, u8); 6] = [
     (b'J', UP | LEFT),
 ];
 
+#[cfg(test)]
 const DIRECTIONS: [(u8, u8); 4] = [(UP, DOWN), (RIGHT, LEFT), (DOWN, UP), (LEFT, RIGHT)];
 
 type Board = Vec<Vec<u8>>;
@@ -59,6 +67,7 @@ fn trace_mask(tile: u8) -> Option<u8> {
 }
 
 // Recuperation securisee d'un voisin.
+#[cfg(test)]
 fn neighbor(board: &Board, x: usize, y: usize, direction: u8) -> Option<u8> {
     let (nx, ny) = match direction {
         UP => (x, y.checked_sub(1)?),
@@ -72,6 +81,7 @@ fn neighbor(board: &Board, x: usize, y: usize, direction: u8) -> Option<u8> {
 }
 
 // Construction des masques obligatoires et interdits.
+#[cfg(test)]
 fn constraints(board: &Board, x: usize, y: usize) -> (u8, u8) {
     let mut required = 0;
     let mut forbidden = 0;
@@ -98,6 +108,7 @@ fn constraints(board: &Board, x: usize, y: usize) -> (u8, u8) {
 }
 
 // Recherche d'une forme compatible unique.
+#[cfg(test)]
 fn deduce_tile(required: u8, forbidden: u8) -> Result<Option<u8>, String> {
     let mut candidate = None;
     let mut count = 0;
@@ -117,6 +128,7 @@ fn deduce_tile(required: u8, forbidden: u8) -> Result<Option<u8>, String> {
 }
 
 // Un parcours complet avec mise a jour immediate des pistes.
+#[cfg(test)]
 fn repair_pass(board: &mut Board) -> Result<usize, String> {
     let mut repaired = 0;
 
@@ -142,6 +154,7 @@ fn repair_pass(board: &mut Board) -> Result<usize, String> {
 }
 
 // Propagation jusqu'au point fixe.
+#[cfg(test)]
 fn repair_board(board: &mut Board) -> Result<usize, String> {
     let mut total = 0;
 
@@ -183,6 +196,7 @@ fn print_time(board: &Board) -> u64 {
     total
 }
 
+#[cfg(test)]
 fn solve_part1_v1(input: &str) -> Result<u64, String> {
     let mut board = parse_input(input)?;
 
@@ -192,7 +206,7 @@ fn solve_part1_v1(input: &str) -> Result<u64, String> {
 }
 
 pub fn part1(input: &str) -> Result<String, String> {
-    solve_part1_v1(input).map(|result| result.to_string())
+    solve_part1_v5(input).map(|result| result.to_string())
 }
 
 fn solve_part2_v1(input: &str) -> Result<u64, String> {
@@ -200,9 +214,51 @@ fn solve_part2_v1(input: &str) -> Result<u64, String> {
 }
 
 pub fn part2(input: &str) -> Result<String, String> {
-    solve_part2_v1(input).map(|result| result.to_string())
+    solve_part2_v4(input).map(|result| result.to_string())
 }
 
 #[cfg(test)]
 #[path = "tests.rs"]
 mod tests;
+
+#[cfg(test)]
+fn solve_part1_v2(input: &str) -> Result<u64, String> {
+    compact::solve_part1(input)
+}
+
+#[cfg(test)]
+fn solve_part2_v2(input: &str) -> Result<u64, String> {
+    compact::solve_part2(input)
+}
+
+#[cfg(test)]
+fn solve_part1_v3(input: &str) -> Result<u64, String> {
+    compact::event::solve_part1(input)
+}
+
+#[cfg(test)]
+fn solve_part2_v3(input: &str) -> Result<u64, String> {
+    compact::event::solve_part2(input)
+}
+
+#[cfg(test)]
+fn solve_part1_v4(input: &str) -> Result<u64, String> {
+    paths::solve_part1(input)
+}
+
+fn solve_part2_v4(input: &str) -> Result<u64, String> {
+    paths::solve_part2(input)
+}
+
+fn solve_part1_v5(input: &str) -> Result<u64, String> {
+    paths::fast::solve_part1(input)
+}
+
+#[cfg(test)]
+fn solve_part2_v5(input: &str) -> Result<u64, String> {
+    paths::fast::solve_part2(input)
+}
+
+#[cfg(test)]
+#[path = "benchmark.rs"]
+mod benchmark;
