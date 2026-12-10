@@ -1,4 +1,6 @@
-use super::{Position, Region, is_accessible, multiply_minimums, neighbors, parse_input};
+#[cfg(test)]
+use super::multiply_minimums;
+use super::{Position, Region, is_accessible, neighbors, parse_input};
 
 use std::cmp::Ordering;
 use std::collections::{BinaryHeap, HashMap, VecDeque};
@@ -387,6 +389,7 @@ fn astar(robots: &[Robot], patterns: &[Pattern]) -> Result<SearchResult, String>
 
 /// Resout une region en choisissant la strategie adaptee
 /// au nombre de robots.
+#[cfg(test)]
 fn solve_region(region: &Region) -> Result<SearchResult, String> {
     let robots = build_robots(region)?;
 
@@ -429,6 +432,7 @@ fn solve_region(region: &Region) -> Result<SearchResult, String> {
 }
 
 /// Solveur V1 de la deuxieme partie.
+#[cfg(test)]
 pub(super) fn solve(input: &str) -> Result<u128, String> {
     let regions = parse_input(input)?;
 
@@ -443,3 +447,6 @@ pub(super) fn solve(input: &str) -> Result<u128, String> {
 #[cfg(test)]
 #[path = "broadcast_tests.rs"]
 mod tests;
+
+#[path = "broadcast_optimized.rs"]
+pub(super) mod optimized;

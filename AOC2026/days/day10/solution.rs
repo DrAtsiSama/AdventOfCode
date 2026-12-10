@@ -1,6 +1,7 @@
 #[path = "broadcast.rs"]
 mod broadcast;
 
+#[cfg(test)]
 use std::collections::{HashSet, VecDeque};
 
 /// Position d'une case dans une region.
@@ -22,6 +23,7 @@ struct Region {
 
 /// Ensemble de cases accessibles et connexes.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[cfg(test)]
 struct Component {
     robots: Vec<Position>,
     shelters: Vec<Position>,
@@ -162,6 +164,7 @@ fn neighbors(region: &Region, position: Position) -> Vec<Position> {
 }
 
 /// Identifie toutes les composantes connexes accessibles.
+#[cfg(test)]
 fn find_components(region: &Region) -> Vec<Component> {
     let mut visited = HashSet::new();
     let mut components = Vec::new();
@@ -218,6 +221,7 @@ fn find_components(region: &Region) -> Vec<Component> {
 /// Le BFS explore les cases par distance croissante.
 /// La premiere visite de la cible fournit donc
 /// necessairement une distance minimale.
+#[cfg(test)]
 fn shortest_distance(region: &Region, start: Position, target: Position) -> Option<usize> {
     if !is_accessible(region, start) || !is_accessible(region, target) {
         return None;
@@ -245,6 +249,7 @@ fn shortest_distance(region: &Region, start: Position, target: Position) -> Opti
 ///
 /// La V1 traite les composantes contenant au maximum
 /// un robot. Cette propriete est verifiee explicitement.
+#[cfg(test)]
 fn minimum_instructions(region: &Region) -> Result<u128, String> {
     if region.robots.len() > region.shelters.len() {
         return Err("Nombre d'abris insuffisant".to_string());
@@ -285,6 +290,7 @@ fn minimum_instructions(region: &Region) -> Result<u128, String> {
 }
 
 /// Multiplie les minimums regionaux sans debordement.
+#[cfg(test)]
 fn multiply_minimums(values: &[u128]) -> Result<u128, String> {
     values.iter().try_fold(1_u128, |product, &value| {
         product
@@ -294,6 +300,7 @@ fn multiply_minimums(values: &[u128]) -> Result<u128, String> {
 }
 
 /// Solveur historique V1 de la premiere partie.
+#[cfg(test)]
 fn solve_part1_v1(input: &str) -> Result<u128, String> {
     let regions = parse_input(input)?;
 
@@ -307,19 +314,27 @@ fn solve_part1_v1(input: &str) -> Result<u128, String> {
 
 /// Point d'entree public de la premiere partie.
 pub fn part1(input: &str) -> Result<String, String> {
-    solve_part1_v1(input).map(|result| result.to_string())
+    optimized::solve(input, 5).map(|result| result.to_string())
 }
 
 /// Solveur historique V1 de la deuxieme partie.
+#[cfg(test)]
 fn solve_part2_v1(input: &str) -> Result<u128, String> {
     broadcast::solve(input)
 }
 
 /// Point d'entree public de la deuxieme partie.
 pub fn part2(input: &str) -> Result<String, String> {
-    solve_part2_v1(input).map(|result| result.to_string())
+    broadcast::optimized::solve(input, 5).map(|result| result.to_string())
 }
 
 #[cfg(test)]
 #[path = "tests.rs"]
 mod tests;
+
+#[path = "optimized.rs"]
+mod optimized;
+
+#[cfg(test)]
+#[path = "benchmark.rs"]
+mod benchmark;

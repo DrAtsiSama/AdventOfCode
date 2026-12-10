@@ -39,9 +39,9 @@
 
 ### Calendrier 2026
 
-**Étoiles obtenues : 18 / 24**
+**Étoiles obtenues : 20 / 24**
 
-`███████████████░░░░░` **75,00 %**
+`█████████████████░░░` **83,33 %**
 
 | Jour | Exercice | Partie 1 | Partie 2 | Documentation |
 |---|---|---|---|---|
@@ -54,7 +54,7 @@
 | 07 | [Lava Flows](days/day07/README.md) | ⭐ | ⭐ | ✅ |
 | 08 | [Word Pass](days/day08/README.md) | ⭐ | ⭐ | ✅ |
 | 09 | [Peaceful Parlor](days/day09/README.md) | ⭐ | ⭐ | ✅ |
-| 10 | À découvrir | ⬜ | ⬜ | ⬜ |
+| 10 | [Icy Expanse](days/day10/README.md) | ⭐ | ⭐ | ✅ |
 | 11 | À découvrir | ⬜ | ⬜ | ⬜ |
 | 12 | À découvrir | ⬜ | ⬜ | ⬜ |
 
@@ -250,20 +250,20 @@ docker compose run --rm aoc cargo clippy --all-targets -- -D warnings
 | Avertissements Clippy | 0 |
 | Dépendances externes | 0 |
 
-### Bilan actuel — Jour 09 terminé
+### Bilan actuel — Jour 10 terminé
 
 | Indicateur | Résultat |
 |---|---|
 | Tests de l'infrastructure | 31/31 |
-| Tests fonctionnels des journées | 1289/1289 |
-| Total des tests fonctionnels | 1320/1320 |
-| Benchmarks facultatifs | 9 |
-| Diagnostics facultatifs | 4 |
-| Total des tests enregistrés | 1333 |
+| Tests fonctionnels des journées | 1448/1448 |
+| Total des tests fonctionnels | 1479/1479 |
+| Benchmarks facultatifs | 10 |
+| Diagnostics facultatifs | 5 |
+| Total des tests enregistrés | 1494 |
 | Avertissements Clippy | 0 |
 | Dépendances externes | 0 |
-| Journées terminées | 9/12 |
-| Étoiles obtenues | 18/24 |
+| Journées terminées | 10/12 |
+| Étoiles obtenues | 20/24 |
 
 ## Performances
 
@@ -324,7 +324,7 @@ La méthodologie exacte est documentée pour chaque journée.
 | 07 | 150,387 µs | 374,539 µs | O(S + N + E)* | O(S + M + K × W)* |
 | 08 | 343 ns | 395 ns | O(I + L + K)* | O(I + L + K)* |
 | 09 | 683,484 µs | 1,663845 ms | O(N) | O(N)* |
-| 10 | — | — | — | — |
+| 10 | 24,468 µs | 17,870691 ms | O(N) | O(N + P + A × (R² + R log K))* |
 | 11 | — | — | — | — |
 | 12 | — | — | — | — |
 
@@ -394,6 +394,20 @@ Les versions retenues sont V5 pour P1 et V4 pour P2.
   Les temps correspondent aux médianes des six médianes de campagne,
   obtenues lors de deux séries comparatives totalisant 60000 mesures.
   Le gain global indicatif par rapport à V1 est de 77,56 %.
+
+* Jour 10 : V5 retenue pour les deux parties.
+  N représente le nombre de cases.
+  P représente le nombre d'entrées des tables par paires,
+  R le nombre de robots, A les états développés par A*
+  et K les états collectifs découverts.
+  Pour deux robots, la complexité moyenne est O(N + Q),
+  où Q représente le produit des tailles des automates.
+  La partie 1 exploite les arbres avec un repli BFS.
+  La partie 2 utilise une recherche bidirectionnelle
+  pour les paires et conserve A* pour les groupes plus grands.
+  Les temps correspondent aux médianes de trois campagnes
+  comparatives totalisant 4950 mesures.
+  Le gain global indicatif par rapport à V1 est de 60,48 %.
 
 ## Objectifs de performance
 
