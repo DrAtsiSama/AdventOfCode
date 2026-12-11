@@ -8,7 +8,7 @@
 - Partie 1 : validée.
 - Partie 2 : validée.
 - Étoiles obtenues : 2/2.
-- Version actuelle : V1.
+- Version actuelle : V3 (P1) / V5 (P2).
 - Dépendances externes : aucune.
 
 ## Traduction française
@@ -264,3 +264,285 @@ sont inclus. La lecture du fichier est exclue.
 | Personnelles | 9104620 | 165945186121400 |
 
 Les deux étoiles ont été validées sur Advent of Code.
+
+---
+
+## Optimisations finales V2 à V5
+
+### Partie 1
+
+#### V2 - Parsing et execution fusionnes
+
+Suppression du vecteur intermediaire d'instructions.
+
+Chaque ligne est analysee puis executee immediatement.
+
+#### V3 - Parsing par tokens
+
+Utilisation de split_ascii_whitespace pour identifier
+les operations, les operandes et les conditions.
+
+Aucune allocation de vecteur d'instructions.
+
+Cette version est retenue pour la partie 1.
+
+#### V4 - Interpreteur specialise
+
+Analyse directe des expressions et conditions selon
+la structure du format officiel.
+
+#### V5 - Parsing numerique par octets
+
+Remplacement du parsing numerique standard par
+une accumulation negative avec verification des
+depassements arithmetiques.
+
+Cette approche permet notamment de representer
+correctement i128::MIN.
+
+Le benchmark montre cependant que le parsing standard
+par tokens de la V3 est plus performant.
+
+### Partie 2
+
+#### V2 - Reutilisation des buffers
+
+Deux vecteurs sont conserves entre les iterations.
+
+Le tri general reste necessaire.
+
+Les mesures montrent une regression de performance
+par rapport a la V1.
+
+#### V3 - Construction ordonnee sans tri
+
+Pour une condition acc < Y :
+
+- La branche executee contient uniquement des valeurs < Y.
+- La branche ignoree contient uniquement des valeurs >= Y.
+
+Pour une condition acc > Y :
+
+- La branche ignoree contient uniquement des valeurs <= Y.
+- La branche executee contient uniquement des valeurs > Y.
+
+Les deux branches peuvent donc etre concatenees dans
+leur ordre naturel.
+
+Une addition inverse conserve l'ordre des intervalles.
+
+Une reflexion inverse renverse cet ordre.
+
+Le parcours adapte permet de supprimer le tri general.
+
+Les intervalles adjacents sont fusionnes pendant
+leur construction.
+
+#### V4 - Transformations inconditionnelles en place
+
+Les instructions inconditionnelles sont bijectives.
+
+Elles conservent la separation entre les intervalles.
+
+Leurs transformations peuvent donc etre effectuees
+directement dans le vecteur courant.
+
+Une reflexion est suivie d'un renversement du vecteur.
+
+Les allocations et les fusions inutiles sont evitees.
+
+#### V5 - Intervalles compacts
+
+Utilisation de bornes i64 lorsque les calculs peuvent
+etre effectues sans risque de depassement.
+
+La borne conservative est :
+
+B = |cible| + somme(|operandes|).
+
+Chaque operation inverse augmente au maximum la valeur
+absolue d'une borne de la valeur absolue de son operande.
+
+Les seuils conditionnels sont verifies separement.
+
+Si les conditions de securite ne sont pas satisfaites,
+le solveur utilise automatiquement les bornes i128.
+
+Cette version est retenue pour la partie 2.
+
+| Representation | Taille par intervalle |
+|---|---:|
+| i128 | 32 octets |
+| i64 | 16 octets |
+
+Pour les 78956 intervalles finaux :
+
+- i128 : environ 2,41 Mio.
+- i64 : environ 1,20 Mio.
+
+Ces valeurs excluent les buffers auxiliaires,
+leurs capacites supplementaires et les instructions.
+
+## Complexites finales
+
+Notations :
+
+- L : taille du texte d'entree.
+- N : nombre d'instructions.
+- K : nombre maximal d'intervalles intermediaires.
+
+| Version | Temps P1 | Memoire P1 | Temps P2 | Memoire P2 |
+|---|---|---|---|---|
+| V1 | O(L) | O(N) | O(L + N x K log(K+1)) | O(N + K) |
+| V2 | O(L) | O(1) | O(L + N x K log(K+1)) | O(N + K) |
+| V3 | O(L) | O(1) | O(L + N x K) | O(N + K) |
+| V4 | O(L) | O(1) | O(L + N x K) | O(N + K) |
+| V5 | O(L) | O(1) | O(L + N x K) | O(N + K) |
+
+Les complexites memoire P1 excluent le texte d'entree
+et concernent les programmes valides.
+
+La V5 P2 reduit la taille des intervalles sans
+modifier la complexite asymptotique.
+
+Le nombre d'intervalles peut rester exponentiel
+dans le pire cas.
+
+## Architecture finale
+
+| Fichier | Responsabilite |
+|---|---|
+| solution.rs | Interface publique et interpreteur historique |
+| reverse.rs | Resolution inverse historique |
+| optimized.rs | Versions optimisees P1 |
+| reverse_optimized.rs | Versions optimisees P2 |
+| tests.rs | Tests fonctionnels P1 |
+| reverse_tests.rs | Tests fonctionnels P2 |
+| benchmark.rs | Comparaisons et benchmarks V1 a V5 |
+
+## Protocole comparatif
+
+- Trois campagnes.
+- Cinq versions par partie.
+- Rotation de l'ordre des versions.
+- Echauffements P1 : 10 par version et campagne.
+- Echauffements P2 : 3 par version et campagne.
+- Mesures P1 : 1000 par version et campagne.
+- Mesures P2 : 30 par version et campagne.
+- Mesures chronometrees : 15450.
+- Echauffements : 195.
+- Validation de chaque resultat hors chronometrage.
+- Utilisation de black_box.
+- Parsing inclus.
+- Lecture du fichier exclue.
+- Conversion finale en String exclue.
+
+La valeur consolidee est la mediane des trois
+medianes de campagne.
+
+## Campagnes comparatives
+
+### Partie 1 - Medianes en microsecondes
+
+| Version | Campagne 1 | Campagne 2 | Campagne 3 | Consolidee |
+|---|---:|---:|---:|---:|
+| V1 | 11,997 | 11,574 | 11,410 | 11,574 |
+| V2 | 9,878 | 9,404 | 9,599 | 9,599 |
+| V3 | 7,776 | 8,187 | 8,088 | 8,088 |
+| V4 | 9,104 | 9,258 | 9,302 | 9,258 |
+| V5 | 11,048 | 11,060 | 11,150 | 11,060 |
+
+### Partie 2 - Medianes en microsecondes
+
+| Version | Campagne 1 | Campagne 2 | Campagne 3 | Consolidee |
+|---|---:|---:|---:|---:|
+| V1 | 10722,852 | 10774,734 | 10725,725 | 10725,725 |
+| V2 | 11228,801 | 11280,999 | 11335,682 | 11280,999 |
+| V3 | 4165,027 | 4135,935 | 4142,100 | 4142,100 |
+| V4 | 2622,072 | 2616,738 | 2603,615 | 2616,738 |
+| V5 | 889,245 | 862,942 | 867,041 | 867,041 |
+
+## Resultats consolides
+
+Toutes les valeurs temporelles sont exprimees
+en microsecondes.
+
+| Version | P1 | P2 | Total | Gain global |
+|---|---:|---:|---:|---:|
+| V1 | 11,574 | 10725,725 | 10737,299 | Reference |
+| V2 | 9,599 | 11280,999 | 11290,598 | -5,15 % |
+| V3 | 8,088 | 4142,100 | 4150,188 | 61,35 % |
+| V4 | 9,258 | 2616,738 | 2625,996 | 75,54 % |
+| V5 | 11,060 | 867,041 | 878,101 | 91,82 % |
+| Hybride V3/V5 | 8,088 | 867,041 | 875,129 | 91,85 % |
+
+Le total correspond a la somme des medianes
+consolidees des deux parties.
+
+Il ne constitue pas une mesure directe de leur
+execution combinee.
+
+## Selection finale
+
+| Indicateur | Partie 1 | Partie 2 |
+|---|---|---|
+| Version retenue | V3 | V5 |
+| Mediane | 8,088 us | 867,041 us |
+| Reduction du temps | 30,12 % | 91,92 % |
+| Acceleration | x1,43 | x12,37 |
+| Campagnes remportees | 3/3 | 3/3 |
+| Niveau | Platine | Diamant |
+
+Temps cumule hybride : 875,129 us.
+
+Acceleration globale : x12,27.
+
+Reduction globale du temps : 91,85 %.
+
+Niveau global : Diamant.
+
+## Validation finale
+
+| Indicateur | Resultat |
+|---|---:|
+| Versions | 5 |
+| Solveurs | 10 |
+| Tests fonctionnels historiques | 40 |
+| Tests comparatifs supplementaires | 9 |
+| Tests fonctionnels jour 11 | 49 |
+| Benchmark facultatif jour 11 | 1 |
+| Tests fonctionnels globaux | 1528 |
+| Tests facultatifs globaux | 16 |
+| Total des tests enregistres | 1544 |
+
+Les cinq versions produisent les memes resultats
+pour les exemples et les donnees personnelles.
+
+Les tests comparatifs couvrent egalement les
+programmes generes, les valeurs signees, les
+conditions strictes et le repli vers i128.
+
+La V3 P1 accepte certains espacements supplementaires
+par rapport au parseur historique.
+
+Les solveurs restent limites aux representations
+numeriques disponibles en Rust.
+
+## Relancer le benchmark comparatif
+
+```bash
+docker compose run --rm aoc \
+    cargo test --release benchmark_day11_versions \
+    -- --ignored --nocapture --test-threads=1
+```
+
+## Resultats definitifs
+
+| Donnees | Partie 1 - V3 | Partie 2 - V5 |
+|---|---:|---:|
+| Exemple | 3545 | 40 |
+| Personnelles | 9104620 | 165945186121400 |
+
+Deux etoiles obtenues.
+
+Journee terminee.

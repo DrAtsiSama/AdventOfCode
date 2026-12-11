@@ -1,4 +1,7 @@
-use super::{Condition, Instruction, Operation, parse_input};
+use super::{Condition, Operation};
+
+#[cfg(test)]
+use super::{Instruction, parse_input};
 
 /// Intervalle inclusif d'identifiants possibles.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -76,6 +79,7 @@ fn restrict_false(interval: Interval, condition: Condition) -> Option<Interval> 
 }
 
 /// Trie puis fusionne les intervalles superposes ou adjacents.
+#[cfg(test)]
 fn merge_intervals(mut intervals: Vec<Interval>) -> Vec<Interval> {
     intervals.sort_unstable();
 
@@ -96,6 +100,7 @@ fn merge_intervals(mut intervals: Vec<Interval>) -> Vec<Interval> {
 }
 
 /// Calcule les antecedents d'un ensemble d'intervalles.
+#[cfg(test)]
 fn reverse_instruction(
     intervals: &[Interval],
     instruction: Instruction,
@@ -120,6 +125,7 @@ fn reverse_instruction(
 }
 
 /// Remonte le programme depuis la valeur finale recherchee.
+#[cfg(test)]
 fn reverse_program(instructions: &[Instruction], target: i128) -> Result<Vec<Interval>, String> {
     let mut intervals = vec![Interval::singleton(target)];
 
@@ -143,6 +149,7 @@ fn count_intervals(intervals: &[Interval]) -> Result<u128, String> {
     })
 }
 
+#[cfg(test)]
 pub(super) fn solve(input: &str) -> Result<u128, String> {
     let instructions = parse_input(input)?;
     let intervals = reverse_program(&instructions, 2026)?;
@@ -153,3 +160,6 @@ pub(super) fn solve(input: &str) -> Result<u128, String> {
 #[cfg(test)]
 #[path = "reverse_tests.rs"]
 mod tests;
+
+#[path = "reverse_optimized.rs"]
+pub(super) mod optimized;

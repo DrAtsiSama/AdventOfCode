@@ -39,9 +39,9 @@
 
 ### Calendrier 2026
 
-**Étoiles obtenues : 20 / 24**
+**Étoiles obtenues : 22 / 24**
 
-`█████████████████░░░` **83,33 %**
+`██████████████████░░` **91,67 %**
 
 | Jour | Exercice | Partie 1 | Partie 2 | Documentation |
 |---|---|---|---|---|
@@ -55,7 +55,7 @@
 | 08 | [Word Pass](days/day08/README.md) | ⭐ | ⭐ | ✅ |
 | 09 | [Peaceful Parlor](days/day09/README.md) | ⭐ | ⭐ | ✅ |
 | 10 | [Icy Expanse](days/day10/README.md) | ⭐ | ⭐ | ✅ |
-| 11 | À découvrir | ⬜ | ⬜ | ⬜ |
+| 11 | [Sprawling Warehouse](days/day11/README.md) | ⭐ | ⭐ | ✅ |
 | 12 | À découvrir | ⬜ | ⬜ | ⬜ |
 
 ### Légende
@@ -250,20 +250,20 @@ docker compose run --rm aoc cargo clippy --all-targets -- -D warnings
 | Avertissements Clippy | 0 |
 | Dépendances externes | 0 |
 
-### Bilan actuel — Jour 10 terminé
+### Bilan actuel — Jour 11 terminé
 
 | Indicateur | Résultat |
 |---|---|
 | Tests de l'infrastructure | 31/31 |
-| Tests fonctionnels des journées | 1448/1448 |
-| Total des tests fonctionnels | 1479/1479 |
-| Benchmarks facultatifs | 10 |
+| Tests fonctionnels des journées | 1497/1497 |
+| Total des tests fonctionnels | 1528/1528 |
+| Benchmarks facultatifs | 11 |
 | Diagnostics facultatifs | 5 |
-| Total des tests enregistrés | 1494 |
+| Total des tests enregistrés | 1544 |
 | Avertissements Clippy | 0 |
 | Dépendances externes | 0 |
-| Journées terminées | 10/12 |
-| Étoiles obtenues | 20/24 |
+| Journées terminées | 11/12 |
+| Étoiles obtenues | 22/24 |
 
 ## Performances
 
@@ -325,7 +325,7 @@ La méthodologie exacte est documentée pour chaque journée.
 | 08 | 343 ns | 395 ns | O(I + L + K)* | O(I + L + K)* |
 | 09 | 683,484 µs | 1,663845 ms | O(N) | O(N)* |
 | 10 | 24,468 µs | 17,870691 ms | O(N) | O(N + P + A × (R² + R log K))* |
-| 11 | — | — | — | — |
+| 11 | 8,088 µs | 867,041 µs | O(L) | O(L + N × K)* |
 | 12 | — | — | — | — |
 
 * Jour 01 : complexité O(n) lorsque le tableau fixe est
@@ -408,6 +408,15 @@ Les versions retenues sont V5 pour P1 et V4 pour P2.
   Les temps correspondent aux médianes de trois campagnes
   comparatives totalisant 4950 mesures.
   Le gain global indicatif par rapport à V1 est de 60,48 %.
+
+* Jour 11 : V3 retenue pour la partie 1 et V5 pour la partie 2.
+  L représente la taille du texte, N le nombre d'instructions
+  et K le nombre maximal d'intervalles intermédiaires.
+  La V5 supprime le tri général, transforme les intervalles
+  inconditionnels en place et utilise des bornes i64 avec repli i128.
+  Trois campagnes et 15450 mesures chronométrées.
+  Temps cumulé indicatif : 875,129 µs.
+  Réduction globale du temps : 91,85 %.
 
 ## Objectifs de performance
 

@@ -101,6 +101,7 @@ fn parse_input(input: &str) -> Result<Vec<Instruction>, String> {
 }
 
 /// Execute un programme depuis une valeur initiale.
+#[cfg(test)]
 fn execute_program(instructions: &[Instruction], initial: i128) -> Result<i128, String> {
     instructions
         .iter()
@@ -108,23 +109,32 @@ fn execute_program(instructions: &[Instruction], initial: i128) -> Result<i128, 
 }
 
 /// V1 : parsing complet puis interpretation.
+#[cfg(test)]
 fn solve_part1_v1(input: &str) -> Result<i128, String> {
     let instructions = parse_input(input)?;
     execute_program(&instructions, 2026)
 }
 
 pub fn part1(input: &str) -> Result<String, String> {
-    solve_part1_v1(input).map(|result| result.to_string())
+    optimized::solve(input, 3).map(|result| result.to_string())
 }
 
+#[cfg(test)]
 fn solve_part2_v1(input: &str) -> Result<u128, String> {
     reverse::solve(input)
 }
 
 pub fn part2(input: &str) -> Result<String, String> {
-    solve_part2_v1(input).map(|result| result.to_string())
+    reverse::optimized::solve(input, 5).map(|result| result.to_string())
 }
 
 #[cfg(test)]
 #[path = "tests.rs"]
 mod tests;
+
+#[path = "optimized.rs"]
+mod optimized;
+
+#[cfg(test)]
+#[path = "benchmark.rs"]
+mod benchmark;
