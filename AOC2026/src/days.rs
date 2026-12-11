@@ -24,6 +24,8 @@ mod day09;
 
 #[path = "../days/day10/solution.rs"]
 mod day10;
+#[path = "../days/day11/solution.rs"]
+mod day11;
 
 /// Signature commune des fonctions de résolution.
 pub type Solver = fn(&str) -> Result<String, String>;
@@ -97,6 +99,12 @@ pub static DAYS: &[Day] = &[
         title: "Icy Expanse",
         part1: day10::part1,
         part2: day10::part2,
+    },
+    Day {
+        number: 11,
+        title: "Sprawling Warehouse",
+        part1: day11::part1,
+        part2: day11::part2,
     },
 ];
 
