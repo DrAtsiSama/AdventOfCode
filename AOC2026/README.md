@@ -39,9 +39,9 @@
 
 ### Calendrier 2026
 
-**Étoiles obtenues : 22 / 24**
+**Étoiles obtenues : 24 / 24**
 
-`██████████████████░░` **91,67 %**
+`████████████████████` **100 %**
 
 | Jour | Exercice | Partie 1 | Partie 2 | Documentation |
 |---|---|---|---|---|
@@ -56,7 +56,7 @@
 | 09 | [Peaceful Parlor](days/day09/README.md) | ⭐ | ⭐ | ✅ |
 | 10 | [Icy Expanse](days/day10/README.md) | ⭐ | ⭐ | ✅ |
 | 11 | [Sprawling Warehouse](days/day11/README.md) | ⭐ | ⭐ | ✅ |
-| 12 | À découvrir | ⬜ | ⬜ | ⬜ |
+| 12 | [Unfathomable Workshop](days/day12/README.md) | ⭐ | ⭐ | ✅ |
 
 ### Légende
 
@@ -191,7 +191,7 @@ La journée doit ensuite être enregistrée dans `src/days.rs`.
 
 | Fichier | Description |
 |---|---|
-| `prompt.md` | Énoncé original |
+| `prompt.md` | Énoncé original ou synthèse de l'énoncé |
 | `README.md` | Traduction française, démarche et documentation |
 | `input.txt` | Données personnelles |
 | `example.txt` | Données d'exemple communes |
@@ -250,20 +250,20 @@ docker compose run --rm aoc cargo clippy --all-targets -- -D warnings
 | Avertissements Clippy | 0 |
 | Dépendances externes | 0 |
 
-### Bilan actuel — Jour 11 terminé
+### Bilan final — Advent of Code 2026 terminé
 
 | Indicateur | Résultat |
 |---|---|
 | Tests de l'infrastructure | 31/31 |
-| Tests fonctionnels des journées | 1497/1497 |
-| Total des tests fonctionnels | 1528/1528 |
-| Benchmarks facultatifs | 11 |
+| Tests fonctionnels des journées | 1614/1614 |
+| Total des tests fonctionnels | 1645/1645 |
+| Benchmarks facultatifs | 13 |
 | Diagnostics facultatifs | 5 |
-| Total des tests enregistrés | 1544 |
+| Total des tests enregistrés | 1663 |
 | Avertissements Clippy | 0 |
 | Dépendances externes | 0 |
-| Journées terminées | 11/12 |
-| Étoiles obtenues | 22/24 |
+| Journées terminées | 12/12 |
+| Étoiles obtenues | 24/24 |
 
 ## Performances
 
@@ -318,7 +318,7 @@ La méthodologie exacte est documentée pour chaque journée.
 | 01 | 31,940 µs | 31,591 µs | O(n)* | O(n)* |
 | 02 | 778 ns | 2,061 µs | O(n) | O(n) |
 | 03 | 46,716 µs | 1,565342 ms | O(n³)* | O(n⁴)* |
-| 04 | 227,862 µs | 187,606 µs | O(N × L²)* | O(n + B × n log n)* |
+| 04 | 228,164 µs | 187,606 µs | O(N × L²)* | O(n + B × n log n)* |
 | 05 | 3,312 µs | 440,744 µs | O(K × (C + log K))* | O(ceil(M/64) + U × B × C)* |
 | 06 | 92,448 µs | 105,202 µs | O(S + V + E + R)* | O(S + V + E + R)* |
 | 07 | 150,387 µs | 374,539 µs | O(S + N + E)* | O(S + M + K × W)* |
@@ -326,7 +326,7 @@ La méthodologie exacte est documentée pour chaque journée.
 | 09 | 683,484 µs | 1,663845 ms | O(N) | O(N)* |
 | 10 | 24,468 µs | 17,870691 ms | O(N) | O(N + P + A × (R² + R log K))* |
 | 11 | 8,088 µs | 867,041 µs | O(L) | O(L + N × K)* |
-| 12 | — | — | — | — |
+| 12 | 24,575711 ms | Narrative | O(D × R × B²)* | Sans objet |
 
 * Jour 01 : complexité O(n) lorsque le tableau fixe est
 utilisé. En cas de repli vers la HashMap, la complexité
@@ -418,6 +418,21 @@ Les versions retenues sont V5 pour P1 et V4 pour P2.
   Temps cumulé indicatif : 875,129 µs.
   Réduction globale du temps : 91,85 %.
 
+* Jour 12 : V5 retenue pour la partie 1.
+  D représente le nombre d'assemblages récursifs,
+  R le nombre de types de salles et B la largeur
+  d'un modèle élémentaire.
+  La complexité indiquée concerne la phase récursive
+  lorsque les certificats restent valides.
+  Le pire cas optimisé est O(D × R × B² log B),
+  hors préparation initiale et repli générique.
+  Le comparatif général comprend 1500 mesures.
+  Le duel final V4/V5 comprend 600 mesures.
+  La V5 remporte les trois campagnes du duel final,
+  avec une médiane de 20,409561 ms.
+  Le benchmark CLI final donne une médiane de 17,781 ms.
+  La partie 2 est narrative et ne nécessite aucun calcul.
+
 ## Objectifs de performance
 
 | Temps | Évaluation |
@@ -431,6 +446,72 @@ Les versions retenues sont V5 pour P1 et V4 pour P2.
 Ces seuils sont des objectifs internes au projet.
 Ils ne constituent pas une mesure universelle de la qualité
 d'un algorithme.
+
+## Bilan algorithmique final
+
+Les douze journées disposent chacune de cinq versions
+algorithmiques comparées et validées.
+
+`████████████████████` **100 % — 60/60 versions**
+
+La seconde partie du jour 12 est narrative.
+Elle ne nécessite pas d'optimisation algorithmique.
+
+### Versions retenues
+
+| Jour | Partie 1 | Partie 2 | Versions validées |
+|---|---|---|---:|
+| 01 | V4 | V4 | 5/5 |
+| 02 | V4 | V4 | 5/5 |
+| 03 | V5 | V4 | 5/5 |
+| 04 | V5 | V5 | 5/5 |
+| 05 | V5 | V5 | 5/5 |
+| 06 | V5 | V5 | 5/5 |
+| 07 | V5 | V5 | 5/5 |
+| 08 | V5 | V4 | 5/5 |
+| 09 | V5 | V4 | 5/5 |
+| 10 | V5 | V5 | 5/5 |
+| 11 | V3 | V5 | 5/5 |
+| 12 | V5 | Narrative | 5/5 |
+| **Total** | | | **60/60** |
+
+### Répartition des versions sélectionnées
+
+| Version | Parties algorithmiques | Proportion |
+|---|---:|---:|
+| V1 | 0 | 0 % |
+| V2 | 0 | 0 % |
+| V3 | 1 | 4,35 % |
+| V4 | 7 | 30,43 % |
+| V5 | 15 | 65,22 % |
+| **Total** | **23** | **100 %** |
+
+La dernière version développée n'est pas systématiquement
+la meilleure. La sélection repose sur les mesures comparatives,
+la validation fonctionnelle et les caractéristiques des algorithmes.
+
+### Objectifs réalisés
+
+| Objectif | Résultat |
+|---|---|
+| Découverte du langage Rust | Réalisé |
+| Calendrier Advent of Code 2026 | 24/24 étoiles |
+| Solutions Rust | 12/12 journées |
+| Versions algorithmiques | 60/60 |
+| Documentation quotidienne | 12/12 |
+| Tests fonctionnels | 1645/1645 |
+| Dépendances Rust externes | 0 |
+| Environnement Docker reproductible | Réalisé |
+
+Les temps de référence des 23 parties algorithmiques
+sont tous inférieurs à 100 ms sur la machine de développement.
+
+- 21 parties sont classées Excellent.
+- 2 parties sont classées Très bon.
+- Aucune partie ne dépasse 100 ms.
+
+Ces résultats sont propres à la machine, aux données
+personnelles et aux protocoles documentés.
 
 ## Conventions de développement
 

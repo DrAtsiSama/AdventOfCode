@@ -9,7 +9,7 @@
 | Langage | Rust |
 | Partie 1 | ⭐ Validée |
 | Partie 2 | ⭐ Validée |
-| Version actuelle | V1 |
+| Version actuelle | V5 (P1 et P2) |
 | Tests fonctionnels | 55 |
 | Dépendances externes | 0 |
 | Statut | Optimisations à venir |
